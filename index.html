@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wisdom Scholarship 2027</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f766e">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .print-shadow-none { box-shadow: none !important; border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- Header -->
+  <header class="bg-teal-800 text-white sticky top-0 z-30 shadow-sm no-print">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-lg font-bold tracking-tight">Wisdom Scholarship 2027</h1>
+        <p class="text-xs text-teal-200">Live Collection & Sponsor Tracker</p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="loadData()" class="bg-teal-700 hover:bg-teal-600 px-3 py-1.5 rounded-lg text-xs font-medium">↻ Refresh</button>
+        <button onclick="window.print()" class="bg-white text-teal-900 hover:bg-teal-50 px-3 py-1.5 rounded-lg text-xs font-semibold">Export PDF</button>
+      </div>
+    </div>
+    <!-- Tabs -->
+    <div class="max-w-6xl mx-auto px-4 flex gap-4 text-sm border-t border-teal-700">
+      <button id="tabDashBtn" onclick="switchTab('dash')" class="py-2.5 font-semibold border-b-2 border-white">Dashboard & Report</button>
+      <button id="tabPendBtn" onclick="switchTab('pend')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">Pending & WhatsApp</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 pt-4">
+    <!-- Loading State -->
+    <div id="loader" class="text-center py-12 text-slate-500 text-sm">Loading latest data from Google Sheets...</div>
+
+    <!-- DASHBOARD TAB -->
+    <section id="dashTab" class="hidden space-y-4">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <p class="text-xs text-slate-500 font-medium">Planned Collection</p>
+          <p id="kpiPlanned" class="text-lg font-bold text-slate-900 mt-1">-</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <p class="text-xs text-slate-500 font-medium">Total Offer</p>
+          <p id="kpiOffer" class="text-lg font-bold text-slate-900 mt-1">-</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <p class="text-xs text-slate-500 font-medium">Actual Collection</p>
+          <p id="kpiActual" class="text-lg font-bold text-teal-700 mt-1">-</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <p class="text-xs text-slate-500 font-medium">Balance with UAE</p>
+          <p id="kpiBalance" class="text-lg font-bold text-amber-600 mt-1">-</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+          <select id="fMonth" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"><option value="All">All Months</option></select>
+          <select id="fZone" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"><option value="All">All Zones</option></select>
+          <select id="fReceiver" onchange="applyFilters()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50"><option value="All">All Receivers</option></select>
+          <input type="text" id="fSearch" oninput="applyFilters()" placeholder="Search sponsor..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 col-span-2 md:col-span-1">
+          <button onclick="clearFilters()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg px-3 py-2 text-sm font-semibold col-span-2 md:col-span-1">Clear Filters</button>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <h3 class="text-sm font-semibold text-slate-700 mb-2">Monthly Collection Trend</h3>
+          <canvas id="monthChart" height="190"></canvas>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm print-shadow-none">
+          <h3 class="text-sm font-semibold text-slate-700 mb-2">Zone-wise Collection</h3>
+          <canvas id="zoneChart" height="190"></canvas>
+        </div>
+      </div>
+
+      <!-- Report Table -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden print-shadow-none">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+          <h3 class="text-sm font-bold text-slate-800">Filtered Report</h3>
+          <div class="text-xs font-semibold text-teal-800">
+            <span id="repCount">0</span> txns • Total: <span id="repTotal">AED 0</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-teal-800 text-white text-xs uppercase">
+              <tr>
+                <th class="px-3 py-2.5">Month</th>
+                <th class="px-3 py-2.5">Date</th>
+                <th class="px-3 py-2.5 text-right">Amount</th>
+                <th class="px-3 py-2.5">Sponsor</th>
+                <th class="px-3 py-2.5">Zone</th>
+                <th class="px-3 py-2.5">Received By</th>
+              </tr>
+            </thead>
+            <tbody id="txBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PENDING & WHATSAPP TAB -->
+    <section id="pendTab" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm no-print flex flex-col sm:flex-row gap-2.5">
+        <input type="text" id="pSearch" oninput="renderPending()" placeholder="Search sponsor or zone..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+        <select id="pStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+          <option value="due">Pending Only (Balance > 0)</option>
+          <option value="all">All Sponsors</option>
+        </select>
+      </div>
+      <div id="pendingList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+  </main>
+
+  <script>
+    // 👇 നിങ്ങളുടെ Apps Script Web App URL ഇവിടെ പേസ്റ്റ് ചെയ്യുക
+    const API_URL = https://script.google.com/macros/s/AKfycbxCg9ae2nvWcL2ZSdCilkY_q1_11cmnKwK_Mtlxg3XEXmBcWQDIlNo_G-BzOH6vmgDY2g/exec';
+
+    let db = { summary: {}, transactions: [], sponsors: [] };
+    let monthChartInst = null, zoneChartInst = null;
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+    async function loadData() {
+      document.getElementById('loader').classList.remove('hidden');
+      try {
+        const res = await fetch(API_URL);
+        db = await res.json();
+        populateDropdowns();
+        document.getElementById('kpiPlanned').textContent = db.summary.planned || '-';
+        document.getElementById('kpiOffer').textContent = db.summary.offer || '-';
+        document.getElementById('kpiActual').textContent = db.summary.actual || '-';
+        document.getElementById('kpiBalance').textContent = db.summary.balanceUae || '-';
+        document.getElementById('loader').classList.add('hidden');
+        document.getElementById('dashTab').classList.remove('hidden');
+        applyFilters();
+        renderPending();
+      } catch (e) {
+        document.getElementById('loader').textContent = 'Error loading data. Check API_URL and Apps Script permissions.';
+      }
+    }
+
+    function switchTab(tab) {
+      const isDash = tab === 'dash';
+      document.getElementById('dashTab').classList.toggle('hidden', !isDash);
+      document.getElementById('pendTab').classList.toggle('hidden', isDash);
+      document.getElementById('tabDashBtn').className = isDash ? 'py-2.5 font-semibold border-b-2 border-white' : 'py-2.5 font-medium text-teal-200 border-b-2 border-transparent';
+      document.getElementById('tabPendBtn').className = !isDash ? 'py-2.5 font-semibold border-b-2 border-white' : 'py-2.5 font-medium text-teal-200 border-b-2 border-transparent';
+    }
+
+    function populateDropdowns() {
+      const fill = (id, vals) => {
+        const el = document.getElementById(id);
+        const first = el.options[0].text;
+        el.innerHTML = `<option value="All">${first}</option>` + [...new Set(vals.filter(Boolean))].sort().map(v => `<option value="${v}">${v}</option>`).join('');
+      };
+      fill('fMonth', db.transactions.map(t => t.month));
+      fill('fZone', db.transactions.map(t => t.zone));
+      fill('fReceiver', db.transactions.map(t => t.receivedBy));
+    }
+
+    function clearFilters() {
+      document.getElementById('fMonth').value = 'All';
+      document.getElementById('fZone').value = 'All';
+      document.getElementById('fReceiver').value = 'All';
+      document.getElementById('fSearch').value = '';
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const m = document.getElementById('fMonth').value;
+      const z = document.getElementById('fZone').value;
+      const r = document.getElementById('fReceiver').value;
+      const q = document.getElementById('fSearch').value.toLowerCase();
+
+      const filtered = db.transactions.filter(t =>
+        (m === 'All' || t.month === m) &&
+        (z === 'All' || t.zone === z) &&
+        (r === 'All' || t.receivedBy === r) &&
+        (!q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+      );
+
+      const total = filtered.reduce((s, t) => s + t.amount, 0);
+      document.getElementById('repCount').textContent = filtered.length;
+      document.getElementById('repTotal').textContent = 'AED ' + total.toLocaleString();
+
+      document.getElementById('txBody').innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-medium">${t.month}</td>
+          <td class="px-3 py-2 text-slate-600">${t.date}</td>
+          <td class="px-3 py-2 text-right font-semibold text-teal-700">AED ${t.amount.toLocaleString()}</td>
+          <td class="px-3 py-2">${t.sponsor}</td>
+          <td class="px-3 py-2 text-slate-600">${t.zone}</td>
+          <td class="px-3 py-2 text-slate-600">${t.receivedBy}</td>
+        </tr>
+      `).join('');
+
+      updateCharts(filtered);
+    }
+
+    function updateCharts(filtered) {
+      const byMonth = {}, byZone = {};
+      filtered.forEach(t => {
+        byMonth[t.month] = (byMonth[t.month] || 0) + t.amount;
+        byZone[t.zone] = (byZone[t.zone] || 0) + t.amount;
+      });
+
+      if (monthChartInst) monthChartInst.destroy();
+      monthChartInst = new Chart(document.getElementById('monthChart'), {
+        type: 'bar',
+        data: { labels: Object.keys(byMonth), datasets: [{ label: 'AED', data: Object.values(byMonth), backgroundColor: '#0f766e', borderRadius: 6 }] },
+        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+
+      if (zoneChartInst) zoneChartInst.destroy();
+      zoneChartInst = new Chart(document.getElementById('zoneChart'), {
+        type: 'bar',
+        data: { labels: Object.keys(byZone), datasets: [{ label: 'AED', data: Object.values(byZone), backgroundColor: '#14b8a6', borderRadius: 6 }] },
+        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+      });
+    }
+
+    function renderPending() {
+      const q = document.getElementById('pSearch').value.toLowerCase();
+      const st = document.getElementById('pStatus').value;
+      const list = db.sponsors.filter(s =>
+        (st === 'all' || s.balance > 0) &&
+        (!q || s.sponsor.toLowerCase().includes(q) || s.zone.toLowerCase().includes(q))
+      );
+
+      document.getElementById('pendingList').innerHTML = list.map(s => {
+        const msg = encodeURIComponent(`Assalamu Alaikum ${s.sponsor}, Wisdom Scholarship 2027-ൽ ഇതുവരെയുള്ള നിങ്ങളുടെ ബാക്കി തുക AED ${s.balance.toLocaleString()} ആണ്. (ആകെ അടച്ചത്: AED ${s.paid.toLocaleString()}). സഹകരണത്തിന് നന്ദി.`);
+        const waUrl = `https://wa.me/${s.phone}?text=${msg}`;
+        return `
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
+            <div>
+              <p class="font-bold text-slate-900">${s.sponsor}</p>
+              <p class="text-xs text-slate-500">${s.zone} • Paid: AED ${s.paid.toLocaleString()}</p>
+              <p class="text-xs font-semibold ${s.balance > 0 ? 'text-rose-600' : 'text-teal-700'} mt-1">
+                ${s.balance > 0 ? `Balance Till Date: AED ${s.balance.toLocaleString()}` : '✅ Up to date'}
+              </p>
+            </div>
+            ${s.balance > 0 ? `<a href="${waUrl}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg no-print">💬 Remind</a>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
