@@ -210,7 +210,7 @@
         <button onclick="showSettingSub('receivers')" class="bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Receivers</button>
         <button onclick="showSettingSub('sponsors')" class="bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Sponsors</button>
         <button onclick="showSettingSub('users')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">👤 User Management</button>
-        <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">🗑 Delete Entries</button>
+      <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Edit / Delete Entries</button>
       </div>
 
       <!-- Master Data Card -->
@@ -390,18 +390,15 @@
       document.getElementById('printMeta').textContent = `Generated: ${new Date().toLocaleDateString()} | Total Txns: ${filtered.length} | Sponsors: ${uniqueSponsors} | Total Amount: AED ${total.toLocaleString()}`;
 
       document.getElementById('txBody').innerHTML = filtered.map(t => `
-        <tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-medium">${t.month}</td>
-          <td class="px-3 py-2 text-slate-600">${t.date || '-'}</td>
-          <td class="px-3 py-2 text-right font-semibold text-teal-700">AED ${t.amount.toLocaleString()}</td>
-          <td class="px-3 py-2">${t.sponsor}</td>
-          <td class="px-3 py-2 text-slate-600">${t.zone}</td>
-          <td class="px-3 py-2 text-slate-600">${t.receivedBy}</td>
-          <td class="px-3 py-2 no-print whitespace-nowrap">
-            <button onclick="editTx(${t.row})" class="text-xs text-teal-700 font-semibold">Edit</button>
-          </td>
-        </tr>
-      `).join('');
+  <tr class="hover:bg-slate-50">
+    <td class="px-3 py-2 font-medium">${t.month}</td>
+    <td class="px-3 py-2 text-slate-600">${t.date || '-'}</td>
+    <td class="px-3 py-2 text-right font-semibold text-teal-700">AED ${t.amount.toLocaleString()}</td>
+    <td class="px-3 py-2">${t.sponsor}</td>
+    <td class="px-3 py-2 text-slate-600">${t.zone}</td>
+    <td class="px-3 py-2 text-slate-600">${t.receivedBy}</td>
+  </tr>
+`).join('');
 
       updateCharts(filtered);
     }
@@ -499,20 +496,23 @@
     }
 
     function renderDeleteTxList() {
-      const el = document.getElementById('delTxList');
-      if (!el) return;
-      const q = (document.getElementById('delSearch')?.value || '').toLowerCase();
-      const list = db.transactions.filter(t => !q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
-      el.innerHTML = list.map(t => `
-        <div class="py-2 flex justify-between items-center gap-2">
-          <div>
-            <span class="font-semibold">${t.sponsor}</span>
-            <span class="text-xs text-slate-500"> • ${t.month} • ${t.date} • AED ${t.amount.toLocaleString()}</span>
-          </div>
-          <button onclick="deleteTx(${t.row})" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
-        </div>
-      `).join('');
-    }
+  const el = document.getElementById('delTxList');
+  if (!el) return;
+  const q = (document.getElementById('delSearch')?.value || '').toLowerCase();
+  const list = db.transactions.filter(t => !q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+  el.innerHTML = list.map(t => `
+    <div class="py-2 flex justify-between items-center gap-2">
+      <div>
+        <span class="font-semibold">${t.sponsor}</span>
+        <span class="text-xs text-slate-500"> • ${t.month} • ${t.date} • AED ${t.amount.toLocaleString()}</span>
+      </div>
+      <div class="flex gap-1.5 whitespace-nowrap">
+        <button onclick="editTx(${t.row})" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
+        <button onclick="deleteTx(${t.row})" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
 
     async function deleteTx(rowNum) {
       if (!confirm('Ee entry delete cheyyano?')) return;
