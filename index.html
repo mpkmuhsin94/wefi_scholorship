@@ -516,7 +516,7 @@
 
     async function deleteTx(rowNum) {
       if (!confirm('Ee entry delete cheyyano?')) return;
-      const res = await apiPost({ action: 'deleteTransaction', row: rowNum });
+  const res = await apiPost({ action: 'deleteTransaction', row: rowNum });
       if (res.ok) loadData();
       else alert(res.error);
     }
