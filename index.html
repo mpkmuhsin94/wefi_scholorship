@@ -91,6 +91,7 @@
 
     <!-- DASHBOARD -->
     <section id="dashTab" class="hidden space-y-4">
+      <!-- 3 KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-medium">Target This Month</p>
@@ -106,40 +107,40 @@
         </div>
       </div>
 
-      <!-- Zone-wise Summary Table (No Target/Sponsors columns) -->
-<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden no-print">
-  <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
-    <h3 class="text-sm font-bold text-slate-800">Zone-wise Collection Summary</h3>
-    <span id="zoneSumTotal" class="text-xs font-semibold text-teal-800"></span>
-  </div>
-  <div class="overflow-x-auto">
-    <table class="w-full text-xs text-left whitespace-nowrap">
-      <thead class="bg-teal-800 text-white uppercase">
-        <tr>
-          <th class="px-3 py-2.5 sticky left-0 bg-teal-800">Zone</th>
-          <th class="px-2.5 py-2.5 text-right">Offer</th>
-          <th class="px-2.5 py-2.5 text-right">Total Get</th>
-          <th class="px-2 py-2.5 text-right">Oct</th>
-          <th class="px-2 py-2.5 text-right">Nov</th>
-          <th class="px-2 py-2.5 text-right">Dec</th>
-          <th class="px-2 py-2.5 text-right">Jan</th>
-          <th class="px-2 py-2.5 text-right">Feb</th>
-          <th class="px-2 py-2.5 text-right">Mar</th>
-          <th class="px-2 py-2.5 text-right">Apr</th>
-          <th class="px-2 py-2.5 text-right">May</th>
-          <th class="px-2 py-2.5 text-right">Jun</th>
-          <th class="px-2 py-2.5 text-right">Jul</th>
-          <th class="px-2 py-2.5 text-right">Aug</th>
-          <th class="px-2 py-2.5 text-right">Sep</th>
-          <th class="px-2.5 py-2.5 text-right">Avg.</th>
-        </tr>
-      </thead>
-      <tbody id="zoneSumBody" class="divide-y divide-slate-100"></tbody>
-      <tfoot id="zoneSumFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
-    </table>
-  </div>
-</div>
-      
+      <!-- Zone-wise Collection Summary Table (No Target/Sponsors columns) -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden no-print">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center">
+          <h3 class="text-sm font-bold text-slate-800">Zone-wise Collection Summary</h3>
+          <span id="zoneSumTotal" class="text-xs font-semibold text-teal-800"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead class="bg-teal-800 text-white uppercase">
+              <tr>
+                <th class="px-3 py-2.5 sticky left-0 bg-teal-800">Zone</th>
+                <th class="px-2.5 py-2.5 text-right">Offer</th>
+                <th class="px-2.5 py-2.5 text-right">Total Get</th>
+                <th class="px-2.5 py-2.5 text-right">Oct</th>
+                <th class="px-2.5 py-2.5 text-right">Nov</th>
+                <th class="px-2.5 py-2.5 text-right">Dec</th>
+                <th class="px-2.5 py-2.5 text-right">Jan</th>
+                <th class="px-2.5 py-2.5 text-right">Feb</th>
+                <th class="px-2.5 py-2.5 text-right">Mar</th>
+                <th class="px-2.5 py-2.5 text-right">Apr</th>
+                <th class="px-2.5 py-2.5 text-right">May</th>
+                <th class="px-2.5 py-2.5 text-right">Jun</th>
+                <th class="px-2.5 py-2.5 text-right">Jul</th>
+                <th class="px-2.5 py-2.5 text-right">Aug</th>
+                <th class="px-2.5 py-2.5 text-right">Sep</th>
+                <th class="px-2.5 py-2.5 text-right">Avg.</th>
+              </tr>
+            </thead>
+            <tbody id="zoneSumBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="zoneSumFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
+      </div>
+
       <!-- Collapsible Multi-Select Dropdown Filters -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm no-print overflow-visible">
         <button type="button" onclick="toggleFilterBox()" class="w-full px-4 py-3 flex justify-between items-center bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-800 rounded-xl">
@@ -180,7 +181,7 @@
         </div>
       </div>
 
-      <!-- Filtered Report -->
+      <!-- Filtered Report (Descending Order) -->
       <div id="reportCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="print-only text-center py-4 border-b border-slate-300">
           <h1 class="text-2xl font-bold text-slate-900">Wisdom Scholarship</h1>
@@ -461,6 +462,29 @@
       loadData();
     }
 
+    /**
+     * Transactions-ൽ നിന്ന് Sponsor & Month പ്രകാരം Paid തുക നേരിട്ട് കണ്ടെത്തുന്നു
+     */
+    function getPaidAmountForSponsorMonth(sponsorName, monthShort) {
+      const sKey = String(sponsorName || '').trim().toLowerCase();
+      const mKey = String(monthShort || '').trim().slice(0, 3).toLowerCase();
+      return (db.transactions || [])
+        .filter(t =>
+          String(t.sponsor || '').trim().toLowerCase() === sKey &&
+          (mKey === 'all' || String(t.month || '').trim().slice(0, 3).toLowerCase() === mKey)
+        )
+        .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+    }
+
+    function parseDateForSort(dStr) {
+      if (!dStr) return 0;
+      const parts = String(dStr).split('/');
+      if (parts.length === 3) {
+        return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`).getTime() || 0;
+      }
+      return new Date(dStr).getTime() || 0;
+    }
+
     async function loadData() {
       document.getElementById('loader').classList.remove('hidden');
       try {
@@ -485,6 +509,7 @@
         populateBulkDropdowns();
         document.getElementById('loader').classList.add('hidden');
         document.getElementById('dashTab').classList.remove('hidden');
+        renderZoneSummary();
         applyFilters();
         renderPending();
         renderMasters();
@@ -493,6 +518,69 @@
       } catch (e) {
         document.getElementById('loader').textContent = 'Failed to load data.';
       }
+    }
+
+    function renderZoneSummary() {
+      const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+      const zoneMap = {};
+
+      const ensureZone = (z) => {
+        const name = String(z || 'Unassigned').trim() || 'Unassigned';
+        if (!zoneMap[name]) {
+          zoneMap[name] = { zone: name, offer: 0, total: 0, months: {} };
+          MONTHS.forEach(m => zoneMap[name].months[m] = 0);
+        }
+        return zoneMap[name];
+      };
+
+      (db.sponsors || []).forEach(s => {
+        const z = ensureZone(s.zone);
+        z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
+      });
+
+      (db.transactions || []).forEach(t => {
+        const z = ensureZone(t.zone);
+        const amt = Number(t.amount) || 0;
+        z.total += amt;
+        const mShort = String(t.month || '').trim().slice(0, 3).toLowerCase();
+        const matched = MONTHS.find(m => m.toLowerCase() === mShort);
+        if (matched) z.months[matched] += amt;
+      });
+
+      const rows = Object.values(zoneMap).sort((a, b) => a.zone.localeCompare(b.zone));
+      let totOffer = 0, totGet = 0;
+      const totMonths = {};
+      MONTHS.forEach(m => totMonths[m] = 0);
+
+      document.getElementById('zoneSumBody').innerHTML = rows.map(r => {
+        totOffer += r.offer;
+        totGet += r.total;
+        const avg = Math.round(r.total / 12);
+        const mCells = MONTHS.map(m => {
+          totMonths[m] += r.months[m];
+          return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
+        }).join('');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
+            <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
+            <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+            ${mCells}
+            <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('zoneSumFoot').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
+          <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
+          <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
+          ${MONTHS.map(m => `<td class="px-2 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
+          <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
+        </tr>
+      `;
+      document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
     }
 
     function toggleFilterBox() {
@@ -540,12 +628,19 @@
       const activeCnt = selMonths.size + selZones.size + selReceivers.size + (q ? 1 : 0);
       document.getElementById('activeFilterCount').textContent = activeCnt ? `(${activeCnt} active)` : '';
 
-      lastFiltered = db.transactions.filter(t =>
-        (selMonths.size === 0 || selMonths.has(t.month)) &&
-        (selZones.size === 0 || selZones.has(t.zone)) &&
-        (selReceivers.size === 0 || selReceivers.has(t.receivedBy)) &&
-        (!q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
-      );
+      lastFiltered = db.transactions
+        .filter(t =>
+          (selMonths.size === 0 || selMonths.has(t.month)) &&
+          (selZones.size === 0 || selZones.has(t.zone)) &&
+          (selReceivers.size === 0 || selReceivers.has(t.receivedBy)) &&
+          (!q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
+        )
+        .sort((a, b) => {
+          const da = parseDateForSort(a.date), dbVal = parseDateForSort(b.date);
+          if (dbVal !== da) return dbVal - da;
+          return (b.row || 0) - (a.row || 0);
+        });
+
       const total = lastFiltered.reduce((s, t) => s + t.amount, 0);
       const uniqueSponsors = new Set(lastFiltered.map(t => t.sponsor).filter(Boolean)).size;
 
@@ -635,7 +730,7 @@
           'Monthly': s.monthly || 0,
           'Yearly': s.yearly || ((s.monthly || 0) * 12)
         };
-        MONTHS.forEach(mo => row[mo] = Number(m[mo] || 0));
+        MONTHS.forEach(mo => row[mo] = Number(m[mo] || getPaidAmountForSponsorMonth(s.sponsor, mo) || 0));
         row['Avg.'] = avg;
         row['Total'] = total;
         return row;
@@ -673,8 +768,11 @@
       const st = document.getElementById('pStatus').value;
 
       const isPaidForSelection = (s) => {
-        if (mSel === 'All') return s.balance <= 0;
-        return Number((s.months && s.months[mSel]) || 0) > 0;
+        if (mSel === 'All') {
+          const totalPaid = getPaidAmountForSponsorMonth(s.sponsor, 'All');
+          return totalPaid > 0 && (s.balance <= 0 || totalPaid >= (s.dueTillDate || 0));
+        }
+        return getPaidAmountForSponsorMonth(s.sponsor, mSel) > 0;
       };
 
       const list = (db.sponsors || []).filter(s => {
@@ -767,7 +865,7 @@
       const sponsors = (db.sponsors || []).filter(s => (s.zone || '').trim() === zone);
 
       document.getElementById('bulkBody').innerHTML = sponsors.map((s, idx) => {
-        const paidThisMonth = Number((s.months && s.months[month]) || 0);
+        const paidThisMonth = getPaidAmountForSponsorMonth(s.sponsor, month);
         const isPaid = paidThisMonth > 0;
         const defaultAmt = isPaid ? paidThisMonth : (s.monthly || 0);
         return `
@@ -777,7 +875,7 @@
             </td>
             <td class="px-3 py-2 font-medium">${s.sponsor}</td>
             <td class="px-3 py-2 text-xs font-semibold ${isPaid ? 'text-emerald-700' : 'text-slate-500'}">
-              ${isPaid ? `✅ Paid (AED ${paidThisMonth})` : '⚫ Not Paid'}
+              ${isPaid ? `✅ Paid (AED ${paidThisMonth.toLocaleString()})` : '⚫ Not Paid'}
             </td>
             <td class="px-3 py-2">
               <input type="number" class="bulk-amt w-full border border-slate-300 rounded px-2 py-1 text-sm" data-sponsor="${s.sponsor.replace(/"/g, '&quot;')}" value="${defaultAmt}" ${isPaid ? 'disabled' : ''}>
