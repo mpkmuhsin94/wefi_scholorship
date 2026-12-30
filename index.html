@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0f766e">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; }
     .print-only { display: none; }
@@ -43,13 +43,14 @@
 
   <!-- HEADER -->
   <header id="appHeader" class="hidden bg-teal-800 text-white sticky top-0 z-30 shadow-sm no-print">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
       <div>
         <h1 class="text-base sm:text-lg font-bold tracking-tight">Wisdom Scholarship</h1>
         <p id="userBadge" class="text-xs text-teal-200"></p>
       </div>
-      <div class="flex gap-1.5">
+      <div class="flex gap-1.5 flex-wrap">
         <button onclick="loadData()" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-medium">↻ Refresh</button>
+        <button onclick="exportSponsorsExcel()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">Excel (All Zones)</button>
         <button onclick="exportFilteredPDF()" class="bg-white text-teal-900 hover:bg-teal-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Export PDF</button>
         <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-medium">Logout</button>
       </div>
@@ -67,12 +68,20 @@
 
     <!-- DASHBOARD & FILTERED REPORT -->
     <section id="dashTab" class="hidden space-y-4">
-      <!-- KPI Cards -->
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 no-print">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Planned</p><p id="kpiPlanned" class="text-lg font-bold mt-1">-</p></div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Offer</p><p id="kpiOffer" class="text-lg font-bold mt-1">-</p></div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Actual</p><p id="kpiActual" class="text-lg font-bold text-teal-700 mt-1">-</p></div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Balance (UAE)</p><p id="kpiBalance" class="text-lg font-bold text-amber-600 mt-1">-</p></div>
+      <!-- 3 KPI Cards (English Only, No Graphs) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Target This Month</p>
+          <p id="kpiTargetMonth" class="text-xl font-bold text-slate-900 mt-1">-</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Collected This Month</p>
+          <p id="kpiCollectedMonth" class="text-xl font-bold text-teal-700 mt-1">-</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-xs text-slate-500 font-medium">Balance with UAE</p>
+          <p id="kpiBalance" class="text-xl font-bold text-amber-600 mt-1">-</p>
+        </div>
       </div>
 
       <!-- Collapsible Multi-Select Filters -->
@@ -103,21 +112,18 @@
         </div>
       </div>
 
-      <!-- Charts -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h3 class="text-sm font-semibold mb-2">Monthly Collection</h3><canvas id="monthChart" height="170"></canvas></div>
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><h3 class="text-sm font-semibold mb-2">Zone-wise Collection</h3><canvas id="zoneChart" height="170"></canvas></div>
-      </div>
-
-      <!-- FILTERED REPORT (ONLY THIS PRINTS TO PDF) -->
+      <!-- FILTERED REPORT (VIEW ONLY ON HOME, ONLY THIS PRINTS TO PDF) -->
       <div id="reportCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="print-only text-center py-4 border-b border-slate-300">
           <h1 class="text-2xl font-bold text-slate-900">Wisdom Scholarship</h1>
           <p id="printMeta" class="text-xs text-slate-600 mt-1"></p>
         </div>
-        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center no-print">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center flex-wrap gap-2 no-print">
           <h3 class="text-sm font-bold text-slate-800">Filtered Report</h3>
-          <div id="topStats" class="text-xs font-semibold text-teal-800"></div>
+          <div class="flex items-center gap-3">
+            <div id="topStats" class="text-xs font-semibold text-teal-800"></div>
+            <button onclick="exportFilteredReportExcel()" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-semibold hover:bg-emerald-100">⬇ Report Excel</button>
+          </div>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
@@ -129,7 +135,6 @@
                 <th class="px-3 py-2.5">Sponsor</th>
                 <th class="px-3 py-2.5">Zone</th>
                 <th class="px-3 py-2.5">Received By</th>
-                <th class="px-3 py-2.5 no-print">Edit</th>
               </tr>
             </thead>
             <tbody id="txBody" class="divide-y divide-slate-100"></tbody>
@@ -137,7 +142,7 @@
               <tr>
                 <td colspan="2" class="px-3 py-3 text-xs uppercase">Summary</td>
                 <td id="footTotal" class="px-3 py-3 text-right text-teal-900">AED 0</td>
-                <td colspan="4" id="footSponsors" class="px-3 py-3 text-xs">Count of Sponsors: 0</td>
+                <td colspan="3" id="footSponsors" class="px-3 py-3 text-xs">Count of Sponsors: 0</td>
               </tr>
             </tfoot>
           </table>
@@ -194,32 +199,35 @@
     <!-- PENDING & WHATSAPP TAB -->
     <section id="pendTab" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2.5">
-        <input type="text" id="pSearch" oninput="renderPending()" placeholder="Search sponsor or zone..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+        <input type="text" id="pSearch" oninput="renderPending()" placeholder="Search sponsor, zone or area..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
         <select id="pStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
           <option value="due">Pending Only (Balance > 0)</option>
-          <option value="all">All Sponsors</option>
+          <option value="paid">Paid Only</option>
+          <option value="all">All Sponsors (Paid & Pending)</option>
         </select>
+        <button onclick="exportSponsorsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap">⬇ Export Excel (Full List)</button>
       </div>
       <div id="pendingList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- ADMIN SETTINGS, USER MANAGEMENT & DELETE ENTRIES -->
+    <!-- ADMIN SETTINGS, USER MANAGEMENT & EDIT/DELETE ENTRIES -->
     <section id="settingsTab" class="hidden space-y-4">
       <div class="flex gap-2 flex-wrap">
         <button onclick="showSettingSub('zones')" class="bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Zones</button>
         <button onclick="showSettingSub('receivers')" class="bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Receivers</button>
         <button onclick="showSettingSub('sponsors')" class="bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Sponsors</button>
         <button onclick="showSettingSub('users')" class="bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">👤 User Management</button>
-      <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Edit / Delete Entries</button>
+        <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Edit / Delete Entries</button>
       </div>
 
       <!-- Master Data Card -->
       <div id="masterPanel" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <h3 id="masterTitle" class="text-sm font-bold text-teal-900">Manage Zones</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
           <input type="hidden" id="mId">
           <input type="text" id="mName" placeholder="Name" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
           <input type="text" id="mPhone" placeholder="Phone (Sponsors)" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <input type="text" id="mArea" placeholder="Area (Sponsors)" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm">
           <select id="mStatus" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
@@ -244,10 +252,10 @@
         <div id="userList" class="divide-y divide-slate-100 text-sm"></div>
       </div>
 
-      <!-- Delete Transactions Card (Admin Only) -->
+      <!-- Edit / Delete Transactions Card (Admin Only) -->
       <div id="txDeletePanel" class="hidden bg-white p-4 rounded-xl border border-rose-200 shadow-sm space-y-3">
-        <h3 class="text-sm font-bold text-rose-700">Delete Transactions (Admin Only)</h3>
-        <input type="text" id="delSearch" oninput="renderDeleteTxList()" placeholder="Search sponsor or description to delete..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+        <h3 class="text-sm font-bold text-rose-700">Edit / Delete Transactions (Admin Only)</h3>
+        <input type="text" id="delSearch" oninput="renderDeleteTxList()" placeholder="Search sponsor or description..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
         <div id="delTxList" class="divide-y divide-slate-100 text-sm max-h-96 overflow-y-auto"></div>
       </div>
     </section>
@@ -258,10 +266,10 @@
 
     let currentUser = JSON.parse(localStorage.getItem('ws_user') || 'null');
     let db = { summary: {}, transactions: [], sponsors: [], masters: { sponsors: [], zones: [], receivers: [] }, users: [] };
+    let lastFiltered = [];
     let selMonths = new Set(), selZones = new Set(), selReceivers = new Set();
     let currentMasterType = 'zones';
     let editingRow = null;
-    let monthChartInst = null, zoneChartInst = null;
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
@@ -317,10 +325,19 @@
         const res = await fetch(API_URL);
         const json = await res.json();
         db = json.data || json;
-        document.getElementById('kpiPlanned').textContent = db.summary.planned || '-';
-        document.getElementById('kpiOffer').textContent = db.summary.offer || '-';
-        document.getElementById('kpiActual').textContent = db.summary.actual || '-';
-        document.getElementById('kpiBalance').textContent = db.summary.balanceUae || '-';
+
+        // 3 English KPI Cards (This Month Target, Collected, Balance with UAE)
+        const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const currentMonthShort = MONTH_NAMES[new Date().getMonth()];
+        const targetThisMonth = (db.sponsors || []).reduce((sum, s) => sum + (Number(s.monthly) || 0), 0);
+        const collectedThisMonth = (db.transactions || [])
+          .filter(t => String(t.month).toLowerCase() === currentMonthShort.toLowerCase())
+          .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
+
+        document.getElementById('kpiTargetMonth').textContent = `AED ${targetThisMonth.toLocaleString()}`;
+        document.getElementById('kpiCollectedMonth').textContent = `AED ${collectedThisMonth.toLocaleString()}`;
+        document.getElementById('kpiBalance').textContent = db.summary.balanceUae || 'AED 0';
+
         buildMultiSelects();
         populateAddFormDropdowns();
         document.getElementById('loader').classList.add('hidden');
@@ -375,32 +392,30 @@
       const activeCnt = selMonths.size + selZones.size + selReceivers.size + (q ? 1 : 0);
       document.getElementById('activeFilterCount').textContent = activeCnt ? `(${activeCnt} active)` : '';
 
-      const filtered = db.transactions.filter(t =>
+      lastFiltered = db.transactions.filter(t =>
         (selMonths.size === 0 || selMonths.has(t.month)) &&
         (selZones.size === 0 || selZones.has(t.zone)) &&
         (selReceivers.size === 0 || selReceivers.has(t.receivedBy)) &&
         (!q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q))
       );
-      const total = filtered.reduce((s, t) => s + t.amount, 0);
-      const uniqueSponsors = new Set(filtered.map(t => t.sponsor).filter(Boolean)).size;
+      const total = lastFiltered.reduce((s, t) => s + t.amount, 0);
+      const uniqueSponsors = new Set(lastFiltered.map(t => t.sponsor).filter(Boolean)).size;
 
-      document.getElementById('topStats').textContent = `${filtered.length} txns • ${uniqueSponsors} sponsors • AED ${total.toLocaleString()}`;
+      document.getElementById('topStats').textContent = `${lastFiltered.length} txns • ${uniqueSponsors} sponsors • AED ${total.toLocaleString()}`;
       document.getElementById('footTotal').textContent = `AED ${total.toLocaleString()}`;
       document.getElementById('footSponsors').textContent = `Count of Sponsors: ${uniqueSponsors}`;
-      document.getElementById('printMeta').textContent = `Generated: ${new Date().toLocaleDateString()} | Total Txns: ${filtered.length} | Sponsors: ${uniqueSponsors} | Total Amount: AED ${total.toLocaleString()}`;
+      document.getElementById('printMeta').textContent = `Generated: ${new Date().toLocaleDateString()} | Total Txns: ${lastFiltered.length} | Sponsors: ${uniqueSponsors} | Total Amount: AED ${total.toLocaleString()}`;
 
-      document.getElementById('txBody').innerHTML = filtered.map(t => `
-  <tr class="hover:bg-slate-50">
-    <td class="px-3 py-2 font-medium">${t.month}</td>
-    <td class="px-3 py-2 text-slate-600">${t.date || '-'}</td>
-    <td class="px-3 py-2 text-right font-semibold text-teal-700">AED ${t.amount.toLocaleString()}</td>
-    <td class="px-3 py-2">${t.sponsor}</td>
-    <td class="px-3 py-2 text-slate-600">${t.zone}</td>
-    <td class="px-3 py-2 text-slate-600">${t.receivedBy}</td>
-  </tr>
-`).join('');
-
-      updateCharts(filtered);
+      document.getElementById('txBody').innerHTML = lastFiltered.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-medium">${t.month}</td>
+          <td class="px-3 py-2 text-slate-600">${t.date || '-'}</td>
+          <td class="px-3 py-2 text-right font-semibold text-teal-700">AED ${t.amount.toLocaleString()}</td>
+          <td class="px-3 py-2">${t.sponsor}</td>
+          <td class="px-3 py-2 text-slate-600">${t.zone}</td>
+          <td class="px-3 py-2 text-slate-600">${t.receivedBy}</td>
+        </tr>
+      `).join('');
     }
 
     function exportFilteredPDF() {
@@ -408,24 +423,70 @@
       setTimeout(() => window.print(), 200);
     }
 
-    function updateCharts(filtered) {
-      const byMonth = {}, byZone = {};
-      filtered.forEach(t => {
-        byMonth[t.month] = (byMonth[t.month] || 0) + t.amount;
-        byZone[t.zone] = (byZone[t.zone] || 0) + t.amount;
+    /**
+     * Excel Export 1: Filtered Transactions Report (.xlsx)
+     */
+    function exportFilteredReportExcel() {
+      const rows = lastFiltered.map(t => ({
+        Month: t.month,
+        Date: t.date || '',
+        'Amount (AED)': t.amount,
+        Sponsor: t.sponsor,
+        Zone: t.zone,
+        'Received By': t.receivedBy,
+        Description: t.desc || ''
+      }));
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, 'Filtered Report');
+      XLSX.writeFile(wb, `Wisdom_Filtered_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    /**
+     * Excel Export 2: Zone-wise FULL Sponsors List (Paid + Pending, Mobile, Area, Amount)
+     */
+    function exportSponsorsExcel() {
+      const list = db.sponsors || [];
+      if (!list.length) { alert('No sponsor data found.'); return; }
+
+      const wb = XLSX.utils.book_new();
+
+      // Sheet 1: All Sponsors Combined
+      const allRows = list.map(s => ({
+        Zone: s.zone || 'Unassigned',
+        'Sponsor Name': s.sponsor,
+        'Mobile Number': s.phone || '',
+        Area: s.area || '',
+        'Monthly Amount (AED)': s.monthly || 0,
+        'Due Till Date (AED)': s.dueTillDate || 0,
+        'Paid (AED)': s.paid || 0,
+        'Balance (AED)': s.balance || 0,
+        Status: s.balance > 0 ? 'Pending' : 'Paid'
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allRows), 'All Sponsors');
+
+      // Separate Sheet per Zone (Paid & Pending together)
+      const zones = [...new Set(list.map(s => (s.zone || 'Unassigned').trim()))].sort();
+      zones.forEach(z => {
+        const zRows = list
+          .filter(s => (s.zone || 'Unassigned').trim() === z)
+          .map(s => ({
+            Zone: s.zone || 'Unassigned',
+            'Sponsor Name': s.sponsor,
+            'Mobile Number': s.phone || '',
+            Area: s.area || '',
+            'Monthly Amount (AED)': s.monthly || 0,
+            'Due Till Date (AED)': s.dueTillDate || 0,
+            'Paid (AED)': s.paid || 0,
+            'Balance (AED)': s.balance || 0,
+            Status: s.balance > 0 ? 'Pending' : 'Paid'
+          }));
+        // Excel tab name max 31 chars, no invalid chars
+        const safeName = z.replace(/[\\\/\?\*\[\]\:]/g, '').slice(0, 31) || 'Zone';
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(zRows), safeName);
       });
-      if (monthChartInst) monthChartInst.destroy();
-      monthChartInst = new Chart(document.getElementById('monthChart'), {
-        type: 'bar',
-        data: { labels: Object.keys(byMonth), datasets: [{ data: Object.values(byMonth), backgroundColor: '#0f766e', borderRadius: 5 }] },
-        options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
-      });
-      if (zoneChartInst) zoneChartInst.destroy();
-      zoneChartInst = new Chart(document.getElementById('zoneChart'), {
-        type: 'bar',
-        data: { labels: Object.keys(byZone), datasets: [{ data: Object.values(byZone), backgroundColor: '#14b8a6', borderRadius: 5 }] },
-        options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
-      });
+
+      XLSX.writeFile(wb, `Wisdom_Zonewise_Sponsors_Full_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
     function populateAddFormDropdowns() {
@@ -496,27 +557,27 @@
     }
 
     function renderDeleteTxList() {
-  const el = document.getElementById('delTxList');
-  if (!el) return;
-  const q = (document.getElementById('delSearch')?.value || '').toLowerCase();
-  const list = db.transactions.filter(t => !q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
-  el.innerHTML = list.map(t => `
-    <div class="py-2 flex justify-between items-center gap-2">
-      <div>
-        <span class="font-semibold">${t.sponsor}</span>
-        <span class="text-xs text-slate-500"> • ${t.month} • ${t.date} • AED ${t.amount.toLocaleString()}</span>
-      </div>
-      <div class="flex gap-1.5 whitespace-nowrap">
-        <button onclick="editTx(${t.row})" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
-        <button onclick="deleteTx(${t.row})" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
+      const el = document.getElementById('delTxList');
+      if (!el) return;
+      const q = (document.getElementById('delSearch')?.value || '').toLowerCase();
+      const list = db.transactions.filter(t => !q || t.sponsor.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+      el.innerHTML = list.map(t => `
+        <div class="py-2 flex justify-between items-center gap-2">
+          <div>
+            <span class="font-semibold">${t.sponsor}</span>
+            <span class="text-xs text-slate-500"> • ${t.month} • ${t.date} • AED ${t.amount.toLocaleString()}</span>
+          </div>
+          <div class="flex gap-1.5 whitespace-nowrap">
+            <button onclick="editTx(${t.row})" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
+            <button onclick="deleteTx(${t.row})" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
 
     async function deleteTx(rowNum) {
-      if (!confirm('Ee entry delete cheyyano?')) return;
-  const res = await apiPost({ action: 'deleteTransaction', row: rowNum });
+      if (!confirm('Delete this entry?')) return;
+      const res = await apiPost({ action: 'deleteTransaction', row: rowNum });
       if (res.ok) loadData();
       else alert(res.error);
     }
@@ -524,13 +585,21 @@
     function renderPending() {
       const q = document.getElementById('pSearch').value.toLowerCase();
       const st = document.getElementById('pStatus').value;
-      const list = db.sponsors.filter(s => (st === 'all' || s.balance > 0) && (!q || s.sponsor.toLowerCase().includes(q) || s.zone.toLowerCase().includes(q)));
+      const list = db.sponsors.filter(s =>
+        (st === 'all' || (st === 'due' ? s.balance > 0 : s.balance <= 0)) &&
+        (!q || s.sponsor.toLowerCase().includes(q) || s.zone.toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q))
+      );
       document.getElementById('pendingList').innerHTML = list.map(s => {
         const msg = encodeURIComponent(`Assalamu Alaikum ${s.sponsor}, Wisdom Scholarship 2027-ൽ ഇതുവരെയുള്ള ബാക്കി തുക AED ${s.balance.toLocaleString()} ആണ്.`);
-        return `<div class="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center">
-          <div><p class="font-bold text-sm">${s.sponsor}</p><p class="text-xs text-slate-500">${s.zone} • Paid: AED ${s.paid.toLocaleString()}</p>
-          <p class="text-xs font-semibold ${s.balance > 0 ? 'text-rose-600' : 'text-teal-700'} mt-1">${s.balance > 0 ? `Balance: AED ${s.balance.toLocaleString()}` : '✅ Up to date'}</p></div>
-          ${s.balance > 0 ? `<a href="https://wa.me/${s.phone}?text=${msg}" target="_blank" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">💬 Remind</a>` : ''}
+        return `<div class="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
+          <div>
+            <p class="font-bold text-sm">${s.sponsor}</p>
+            <p class="text-xs text-slate-500">${s.zone}${s.area ? ' • ' + s.area : ''} • Paid: AED ${s.paid.toLocaleString()}</p>
+            <p class="text-xs font-semibold ${s.balance > 0 ? 'text-rose-600' : 'text-teal-700'} mt-1">
+              ${s.balance > 0 ? `Balance: AED ${s.balance.toLocaleString()}` : '✅ Up to date'}
+            </p>
+          </div>
+          ${s.balance > 0 ? `<a href="https://wa.me/${s.phone}?text=${msg}" target="_blank" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg whitespace-nowrap">💬 Remind</a>` : ''}
         </div>`;
       }).join('');
     }
@@ -549,6 +618,7 @@
         document.getElementById('masterPanel').classList.remove('hidden');
         document.getElementById('masterTitle').textContent = `Manage ${type.charAt(0).toUpperCase() + type.slice(1)}`;
         document.getElementById('mPhone').classList.toggle('hidden', type !== 'sponsors');
+        document.getElementById('mArea').classList.toggle('hidden', type !== 'sponsors');
         renderMasters();
       }
     }
@@ -557,7 +627,7 @@
       const items = db.masters[currentMasterType] || [];
       document.getElementById('masterList').innerHTML = items.map(i => `
         <div class="py-2 flex justify-between items-center">
-          <div><span class="font-semibold">${i.name}</span> <span class="text-xs ml-1 px-2 py-0.5 rounded-full ${i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${i.status}</span></div>
+          <div><span class="font-semibold">${i.name}</span>${i.area ? ` <span class="text-xs text-slate-500">(${i.area})</span>` : ''} <span class="text-xs ml-1 px-2 py-0.5 rounded-full ${i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${i.status}</span></div>
           <div class="flex gap-2">
             <button onclick="deleteMaster('${i.id}')" class="text-xs text-rose-600 font-semibold">Delete</button>
           </div>
@@ -570,11 +640,15 @@
         id: document.getElementById('mId').value,
         name: document.getElementById('mName').value.trim(),
         phone: document.getElementById('mPhone').value.trim(),
+        area: document.getElementById('mArea').value.trim(),
         status: document.getElementById('mStatus').value
       };
       if (!item.name) return;
       await apiPost({ action: 'saveMaster', type: currentMasterType, item });
-      document.getElementById('mId').value = ''; document.getElementById('mName').value = '';
+      document.getElementById('mId').value = '';
+      document.getElementById('mName').value = '';
+      document.getElementById('mPhone').value = '';
+      document.getElementById('mArea').value = '';
       loadData();
     }
 
