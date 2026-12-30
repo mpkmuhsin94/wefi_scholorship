@@ -41,6 +41,28 @@
     </div>
   </div>
 
+  <!-- EXPORT ZONE SELECTOR MODAL -->
+  <div id="exportModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+      <div class="flex justify-between items-center border-b pb-2">
+        <h3 class="text-base font-bold text-teal-900">Export Excel — Select Zones</h3>
+        <button onclick="closeExportModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+      </div>
+      <div class="flex justify-between items-center text-xs">
+        <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+          <input type="checkbox" id="exportSelectAll" onchange="toggleAllExportZones(this.checked)" checked class="rounded text-teal-700">
+          Select All Zones
+        </label>
+        <span id="exportZoneCount" class="text-slate-500"></span>
+      </div>
+      <div id="exportZoneList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto p-2 border border-slate-200 rounded-lg bg-slate-50"></div>
+      <div class="flex gap-2 justify-end pt-2 border-t">
+        <button onclick="closeExportModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 rounded-lg hover:bg-slate-200">Cancel</button>
+        <button onclick="confirmExportSponsorsExcel()" class="px-4 py-2 text-xs font-semibold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700">⬇ Download Excel</button>
+      </div>
+    </div>
+  </div>
+
   <!-- HEADER -->
   <header id="appHeader" class="hidden bg-teal-800 text-white sticky top-0 z-30 shadow-sm no-print">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
@@ -50,7 +72,7 @@
       </div>
       <div class="flex gap-1.5 flex-wrap">
         <button onclick="loadData()" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-medium">↻ Refresh</button>
-        <button onclick="exportSponsorsExcel()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">Excel (All Zones)</button>
+        <button onclick="openExportModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">Export Excel</button>
         <button onclick="exportFilteredPDF()" class="bg-white text-teal-900 hover:bg-teal-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Export PDF</button>
         <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-medium">Logout</button>
       </div>
@@ -68,7 +90,7 @@
 
     <!-- DASHBOARD & FILTERED REPORT -->
     <section id="dashTab" class="hidden space-y-4">
-      <!-- 3 KPI Cards (English Only, No Graphs) -->
+      <!-- 3 KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
           <p class="text-xs text-slate-500 font-medium">Target This Month</p>
@@ -84,25 +106,40 @@
         </div>
       </div>
 
-      <!-- Collapsible Multi-Select Filters -->
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm no-print overflow-hidden">
-        <button type="button" onclick="toggleFilterBox()" class="w-full px-4 py-3 flex justify-between items-center bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-800">
+      <!-- Collapsible Multi-Select Dropdown Filters -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm no-print overflow-visible">
+        <button type="button" onclick="toggleFilterBox()" class="w-full px-4 py-3 flex justify-between items-center bg-slate-50 hover:bg-slate-100 text-sm font-semibold text-slate-800 rounded-xl">
           <span>🔍 Filters & Search <span id="activeFilterCount" class="ml-1 text-xs font-normal text-teal-700"></span></span>
           <span id="filterArrow" class="text-xs text-slate-500">▼ Show</span>
         </button>
         <div id="filterBody" class="hidden p-4 border-t border-slate-200 space-y-3">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
+            <!-- Months Dropdown -->
+            <div class="relative">
               <label class="text-xs font-semibold text-slate-600">Months</label>
-              <div id="msMonths" class="flex flex-wrap gap-1.5 mt-1 max-h-24 overflow-y-auto p-1.5 border border-slate-200 rounded-lg bg-slate-50"></div>
+              <button type="button" onclick="toggleDropdownMenu('ddMonths')" class="mt-1 w-full flex justify-between items-center border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 hover:bg-white">
+                <span id="lblMonths" class="truncate text-slate-700">All Months</span>
+                <span class="text-xs text-slate-400">▼</span>
+              </button>
+              <div id="ddMonths" class="hidden absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-52 overflow-y-auto p-2 space-y-1"></div>
             </div>
-            <div>
+            <!-- Zones Dropdown -->
+            <div class="relative">
               <label class="text-xs font-semibold text-slate-600">Zones</label>
-              <div id="msZones" class="flex flex-wrap gap-1.5 mt-1 max-h-24 overflow-y-auto p-1.5 border border-slate-200 rounded-lg bg-slate-50"></div>
+              <button type="button" onclick="toggleDropdownMenu('ddZones')" class="mt-1 w-full flex justify-between items-center border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 hover:bg-white">
+                <span id="lblZones" class="truncate text-slate-700">All Zones</span>
+                <span class="text-xs text-slate-400">▼</span>
+              </button>
+              <div id="ddZones" class="hidden absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-52 overflow-y-auto p-2 space-y-1"></div>
             </div>
-            <div>
+            <!-- Receivers Dropdown -->
+            <div class="relative">
               <label class="text-xs font-semibold text-slate-600">Receivers</label>
-              <div id="msReceivers" class="flex flex-wrap gap-1.5 mt-1 max-h-24 overflow-y-auto p-1.5 border border-slate-200 rounded-lg bg-slate-50"></div>
+              <button type="button" onclick="toggleDropdownMenu('ddReceivers')" class="mt-1 w-full flex justify-between items-center border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50 hover:bg-white">
+                <span id="lblReceivers" class="truncate text-slate-700">All Receivers</span>
+                <span class="text-xs text-slate-400">▼</span>
+              </button>
+              <div id="ddReceivers" class="hidden absolute z-20 mt-1 w-full bg-white border border-slate-200 rounded-lg shadow-lg max-h-52 overflow-y-auto p-2 space-y-1"></div>
             </div>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
@@ -112,7 +149,7 @@
         </div>
       </div>
 
-      <!-- FILTERED REPORT (VIEW ONLY ON HOME, ONLY THIS PRINTS TO PDF) -->
+      <!-- FILTERED REPORT -->
       <div id="reportCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="print-only text-center py-4 border-b border-slate-300">
           <h1 class="text-2xl font-bold text-slate-900">Wisdom Scholarship</h1>
@@ -196,18 +233,35 @@
       </div>
     </section>
 
-    <!-- PENDING & WHATSAPP TAB -->
+    <!-- PENDING & WHATSAPP STATUS LIST (COPY-PASTE FORMAT) -->
     <section id="pendTab" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2.5">
-        <input type="text" id="pSearch" oninput="renderPending()" placeholder="Search sponsor, zone or area..." class="flex-1 border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
-        <select id="pStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
-          <option value="due">Pending Only (Balance > 0)</option>
-          <option value="paid">Paid Only</option>
-          <option value="all">All Sponsors (Paid & Pending)</option>
-        </select>
-        <button onclick="exportSponsorsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap">⬇ Export Excel (Full List)</button>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="pZone" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+            <option value="All">All Zones</option>
+          </select>
+          <select id="pStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+            <option value="all">All Sponsors (Paid & Pending)</option>
+            <option value="due">Pending Only (⚫)</option>
+            <option value="paid">Paid Only (✅)</option>
+          </select>
+          <input type="text" id="pSearch" oninput="renderPending()" placeholder="Search sponsor or area..." class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+          <button onclick="copyWhatsAppList()" id="copyWaBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg whitespace-nowrap">📋 Copy for WhatsApp</button>
+        </div>
+        <div class="flex justify-between items-center text-xs text-slate-600 pt-1">
+          <span id="pSummary"></span>
+          <button onclick="openExportModal()" class="text-emerald-700 font-semibold hover:underline">⬇ Export Excel (Select Zone)</button>
+        </div>
       </div>
-      <div id="pendingList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Ready-to-copy WhatsApp Preview -->
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">WhatsApp Copy-Paste Preview</h3>
+          <span class="text-xs text-slate-400">✅ Paid • ⚫ Pending</span>
+        </div>
+        <pre id="waPreviewBox" class="whitespace-pre-wrap font-sans text-sm leading-relaxed text-slate-800 bg-slate-50 border border-slate-200 rounded-lg p-3 max-h-[60vh] overflow-y-auto"></pre>
+      </div>
     </section>
 
     <!-- ADMIN SETTINGS, USER MANAGEMENT & EDIT/DELETE ENTRIES -->
@@ -220,7 +274,6 @@
         <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Edit / Delete Entries</button>
       </div>
 
-      <!-- Master Data Card -->
       <div id="masterPanel" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <h3 id="masterTitle" class="text-sm font-bold text-teal-900">Manage Zones</h3>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -237,7 +290,6 @@
         <div id="masterList" class="divide-y divide-slate-100 text-sm"></div>
       </div>
 
-      <!-- User Management Card -->
       <div id="userPanel" class="hidden bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <h3 class="text-sm font-bold text-slate-900">User Management (Admin)</h3>
         <div class="grid grid-cols-1 sm:grid-cols-5 gap-2">
@@ -252,7 +304,6 @@
         <div id="userList" class="divide-y divide-slate-100 text-sm"></div>
       </div>
 
-      <!-- Edit / Delete Transactions Card (Admin Only) -->
       <div id="txDeletePanel" class="hidden bg-white p-4 rounded-xl border border-rose-200 shadow-sm space-y-3">
         <h3 class="text-sm font-bold text-rose-700">Edit / Delete Transactions (Admin Only)</h3>
         <input type="text" id="delSearch" oninput="renderDeleteTxList()" placeholder="Search sponsor or description..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
@@ -267,11 +318,26 @@
     let currentUser = JSON.parse(localStorage.getItem('ws_user') || 'null');
     let db = { summary: {}, transactions: [], sponsors: [], masters: { sponsors: [], zones: [], receivers: [] }, users: [] };
     let lastFiltered = [];
+    let currentWaText = '';
     let selMonths = new Set(), selZones = new Set(), selReceivers = new Set();
     let currentMasterType = 'zones';
     let editingRow = null;
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+
+    // Close open filter dropdowns when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.relative')) {
+        ['ddMonths', 'ddZones', 'ddReceivers'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      }
+    });
+
+    function toggleDropdownMenu(id) {
+      ['ddMonths', 'ddZones', 'ddReceivers'].forEach(m => {
+        if (m !== id) document.getElementById(m)?.classList.add('hidden');
+      });
+      document.getElementById(id)?.classList.toggle('hidden');
+    }
 
     async function apiPost(payload) {
       const res = await fetch(API_URL, {
@@ -326,7 +392,6 @@
         const json = await res.json();
         db = json.data || json;
 
-        // 3 English KPI Cards (This Month Target, Collected, Balance with UAE)
         const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const currentMonthShort = MONTH_NAMES[new Date().getMonth()];
         const targetThisMonth = (db.sponsors || []).reduce((sum, s) => sum + (Number(s.monthly) || 0), 0);
@@ -338,7 +403,8 @@
         document.getElementById('kpiCollectedMonth').textContent = `AED ${collectedThisMonth.toLocaleString()}`;
         document.getElementById('kpiBalance').textContent = db.summary.balanceUae || 'AED 0';
 
-        buildMultiSelects();
+        buildDropdownFilters();
+        populatePendingZones();
         populateAddFormDropdowns();
         document.getElementById('loader').classList.add('hidden');
         document.getElementById('dashTab').classList.remove('hidden');
@@ -359,31 +425,36 @@
       arrow.textContent = isHidden ? '▼ Show' : '▲ Hide';
     }
 
-    function buildMultiSelects() {
-      const renderChips = (containerId, values, setRef) => {
+    function buildDropdownFilters() {
+      const renderMenu = (menuId, lblId, allText, values, setRef) => {
         const unique = [...new Set(values.filter(Boolean))].sort();
-        document.getElementById(containerId).innerHTML = unique.map(v => {
-          const active = setRef.has(v);
-          return `<button type="button" onclick="toggleFilter('${containerId}','${v.replace(/'/g,"\\'")}')"
-            class="px-2 py-0.5 rounded-full text-xs border ${active ? 'bg-teal-700 text-white border-teal-700' : 'bg-white text-slate-700 border-slate-300'}">${v}</button>`;
+        const labelEl = document.getElementById(lblId);
+        labelEl.textContent = setRef.size === 0 ? allText : `${setRef.size} selected (${[...setRef].join(', ')})`;
+        document.getElementById(menuId).innerHTML = unique.map(v => {
+          const checked = setRef.has(v) ? 'checked' : '';
+          const esc = v.replace(/'/g, "\\'");
+          return `<label class="flex items-center gap-2 px-2 py-1.5 rounded hover:bg-slate-50 cursor-pointer text-sm">
+            <input type="checkbox" ${checked} onchange="toggleFilter('${menuId}','${esc}')" class="rounded text-teal-700">
+            <span class="truncate">${v}</span>
+          </label>`;
         }).join('');
       };
-      renderChips('msMonths', db.transactions.map(t => t.month), selMonths);
-      renderChips('msZones', db.transactions.map(t => t.zone), selZones);
-      renderChips('msReceivers', db.transactions.map(t => t.receivedBy), selReceivers);
+      renderMenu('ddMonths', 'lblMonths', 'All Months', db.transactions.map(t => t.month), selMonths);
+      renderMenu('ddZones', 'lblZones', 'All Zones', db.transactions.map(t => t.zone), selZones);
+      renderMenu('ddReceivers', 'lblReceivers', 'All Receivers', db.transactions.map(t => t.receivedBy), selReceivers);
     }
 
     function toggleFilter(type, val) {
-      const ref = type === 'msMonths' ? selMonths : (type === 'msZones' ? selZones : selReceivers);
+      const ref = type === 'ddMonths' ? selMonths : (type === 'ddZones' ? selZones : selReceivers);
       ref.has(val) ? ref.delete(val) : ref.add(val);
-      buildMultiSelects();
+      buildDropdownFilters();
       applyFilters();
     }
 
     function clearFilters() {
       selMonths.clear(); selZones.clear(); selReceivers.clear();
       document.getElementById('fSearch').value = '';
-      buildMultiSelects();
+      buildDropdownFilters();
       applyFilters();
     }
 
@@ -423,9 +494,6 @@
       setTimeout(() => window.print(), 200);
     }
 
-    /**
-     * Excel Export 1: Filtered Transactions Report (.xlsx)
-     */
     function exportFilteredReportExcel() {
       const rows = lastFiltered.map(t => ({
         Month: t.month,
@@ -437,22 +505,50 @@
         Description: t.desc || ''
       }));
       const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.json_to_sheet(rows);
-      XLSX.utils.book_append_sheet(wb, ws, 'Filtered Report');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Filtered Report');
       XLSX.writeFile(wb, `Wisdom_Filtered_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
     }
 
-    /**
-     * Excel Export 2: Zone-wise FULL Sponsors List (Paid + Pending, Mobile, Area, Amount)
-     */
-    function exportSponsorsExcel() {
+    // --- EXPORT ZONE SELECTOR MODAL ---
+    function openExportModal() {
       const list = db.sponsors || [];
       if (!list.length) { alert('No sponsor data found.'); return; }
+      const zones = [...new Set(list.map(s => (s.zone || 'Unassigned').trim()))].sort();
+      document.getElementById('exportSelectAll').checked = true;
+      document.getElementById('exportZoneList').innerHTML = zones.map(z => `
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded px-2.5 py-1.5 cursor-pointer">
+          <input type="checkbox" class="export-zone-cb rounded text-teal-700" value="${z.replace(/"/g, '&quot;')}" checked onchange="updateExportZoneCount()">
+          <span class="truncate">${z}</span>
+        </label>
+      `).join('');
+      updateExportZoneCount();
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
 
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function toggleAllExportZones(checked) {
+      document.querySelectorAll('.export-zone-cb').forEach(cb => cb.checked = checked);
+      updateExportZoneCount();
+    }
+
+    function updateExportZoneCount() {
+      const all = document.querySelectorAll('.export-zone-cb');
+      const checked = document.querySelectorAll('.export-zone-cb:checked');
+      document.getElementById('exportSelectAll').checked = (all.length > 0 && checked.length === all.length);
+      document.getElementById('exportZoneCount').textContent = `${checked.length} / ${all.length} zones selected`;
+    }
+
+    function confirmExportSponsorsExcel() {
+      const selected = [...document.querySelectorAll('.export-zone-cb:checked')].map(cb => cb.value);
+      if (!selected.length) { alert('Please select at least one zone.'); return; }
+
+      const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
-      // Sheet 1: All Sponsors Combined
-      const allRows = list.map(s => ({
+      const formatRow = s => ({
         Zone: s.zone || 'Unassigned',
         'Sponsor Name': s.sponsor,
         'Mobile Number': s.phone || '',
@@ -462,33 +558,90 @@
         'Paid (AED)': s.paid || 0,
         'Balance (AED)': s.balance || 0,
         Status: s.balance > 0 ? 'Pending' : 'Paid'
-      }));
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(allRows), 'All Sponsors');
+      });
 
-      // Separate Sheet per Zone (Paid & Pending together)
-      const zones = [...new Set(list.map(s => (s.zone || 'Unassigned').trim()))].sort();
-      zones.forEach(z => {
-        const zRows = list
-          .filter(s => (s.zone || 'Unassigned').trim() === z)
-          .map(s => ({
-            Zone: s.zone || 'Unassigned',
-            'Sponsor Name': s.sponsor,
-            'Mobile Number': s.phone || '',
-            Area: s.area || '',
-            'Monthly Amount (AED)': s.monthly || 0,
-            'Due Till Date (AED)': s.dueTillDate || 0,
-            'Paid (AED)': s.paid || 0,
-            'Balance (AED)': s.balance || 0,
-            Status: s.balance > 0 ? 'Pending' : 'Paid'
-          }));
-        // Excel tab name max 31 chars, no invalid chars
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list.map(formatRow)), 'Selected Sponsors');
+
+      selected.forEach(z => {
+        const zRows = list.filter(s => (s.zone || 'Unassigned').trim() === z).map(formatRow);
         const safeName = z.replace(/[\\\/\?\*\[\]\:]/g, '').slice(0, 31) || 'Zone';
         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(zRows), safeName);
       });
 
-      XLSX.writeFile(wb, `Wisdom_Zonewise_Sponsors_Full_${new Date().toISOString().slice(0,10)}.xlsx`);
+      const fileLabel = selected.length === 1 ? selected[0].replace(/\s+/g, '_') : 'Selected_Zones';
+      XLSX.writeFile(wb, `Wisdom_Sponsors_${fileLabel}_${new Date().toISOString().slice(0,10)}.xlsx`);
+      closeExportModal();
     }
 
+    // --- PENDING & WHATSAPP STATUS LIST (COPY-PASTE) ---
+    function populatePendingZones() {
+      const zones = [...new Set((db.sponsors || []).map(s => (s.zone || 'Unassigned').trim()))].sort();
+      const el = document.getElementById('pZone');
+      const prev = el.value;
+      el.innerHTML = `<option value="All">All Zones</option>` + zones.map(z => `<option value="${z}">${z}</option>`).join('');
+      if (zones.includes(prev)) el.value = prev;
+    }
+
+    function renderPending() {
+      const zSel = document.getElementById('pZone').value;
+      const st = document.getElementById('pStatus').value;
+      const q = document.getElementById('pSearch').value.toLowerCase();
+
+      const list = (db.sponsors || []).filter(s =>
+        (zSel === 'All' || (s.zone || 'Unassigned').trim() === zSel) &&
+        (st === 'all' || (st === 'due' ? s.balance > 0 : s.balance <= 0)) &&
+        (!q || s.sponsor.toLowerCase().includes(q) || (s.zone || '').toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q))
+      );
+
+      const paidCount = list.filter(s => s.balance <= 0).length;
+      const pendingCount = list.filter(s => s.balance > 0).length;
+      document.getElementById('pSummary').textContent = `Total: ${list.length} | ✅ Paid: ${paidCount} | ⚫ Pending: ${pendingCount}`;
+
+      // Group by zone for clean WhatsApp formatting
+      const grouped = {};
+      list.forEach(s => {
+        const z = (s.zone || 'Unassigned').trim();
+        if (!grouped[z]) grouped[z] = [];
+        grouped[z].push(s);
+      });
+
+      const lines = [`*Wisdom Scholarship — Sponsor Status*`];
+      if (zSel !== 'All') lines.push(`*Zone:* ${zSel}`);
+      lines.push('');
+
+      Object.keys(grouped).sort().forEach(z => {
+        if (zSel === 'All') lines.push(`*📍 ${z}*`);
+        grouped[z].forEach((s, i) => {
+          const icon = s.balance <= 0 ? '✅' : '⚫';
+          lines.push(`${i + 1}. ${icon} ${s.sponsor}`);
+        });
+        lines.push('');
+      });
+
+      currentWaText = lines.join('\n').trim();
+      document.getElementById('waPreviewBox').textContent = currentWaText || 'No matching sponsors found.';
+    }
+
+    async function copyWhatsAppList() {
+      if (!currentWaText) return;
+      try {
+        await navigator.clipboard.writeText(currentWaText);
+        const btn = document.getElementById('copyWaBtn');
+        const old = btn.textContent;
+        btn.textContent = '✅ Copied!';
+        setTimeout(() => btn.textContent = old, 2000);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = currentWaText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        alert('Copied for WhatsApp!');
+      }
+    }
+
+    // --- ADD / EDIT / DELETE & SETTINGS ---
     function populateAddFormDropdowns() {
       const zActive = [...new Set([...db.masters.zones.filter(z => z.status === 'Active').map(z => z.name), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
       const rActive = [...new Set([...db.masters.receivers.filter(r => r.status === 'Active').map(r => r.name), ...db.transactions.map(t => t.receivedBy)])].filter(Boolean).sort();
@@ -580,28 +733,6 @@
       const res = await apiPost({ action: 'deleteTransaction', row: rowNum });
       if (res.ok) loadData();
       else alert(res.error);
-    }
-
-    function renderPending() {
-      const q = document.getElementById('pSearch').value.toLowerCase();
-      const st = document.getElementById('pStatus').value;
-      const list = db.sponsors.filter(s =>
-        (st === 'all' || (st === 'due' ? s.balance > 0 : s.balance <= 0)) &&
-        (!q || s.sponsor.toLowerCase().includes(q) || s.zone.toLowerCase().includes(q) || (s.area || '').toLowerCase().includes(q))
-      );
-      document.getElementById('pendingList').innerHTML = list.map(s => {
-        const msg = encodeURIComponent(`Assalamu Alaikum ${s.sponsor}, Wisdom Scholarship 2027-ൽ ഇതുവരെയുള്ള ബാക്കി തുക AED ${s.balance.toLocaleString()} ആണ്.`);
-        return `<div class="bg-white p-4 rounded-xl border border-slate-200 flex justify-between items-center gap-2">
-          <div>
-            <p class="font-bold text-sm">${s.sponsor}</p>
-            <p class="text-xs text-slate-500">${s.zone}${s.area ? ' • ' + s.area : ''} • Paid: AED ${s.paid.toLocaleString()}</p>
-            <p class="text-xs font-semibold ${s.balance > 0 ? 'text-rose-600' : 'text-teal-700'} mt-1">
-              ${s.balance > 0 ? `Balance: AED ${s.balance.toLocaleString()}` : '✅ Up to date'}
-            </p>
-          </div>
-          ${s.balance > 0 ? `<a href="https://wa.me/${s.phone}?text=${msg}" target="_blank" class="bg-emerald-600 text-white text-xs font-semibold px-3 py-2 rounded-lg whitespace-nowrap">💬 Remind</a>` : ''}
-        </div>`;
-      }).join('');
     }
 
     function showSettingSub(type) {
