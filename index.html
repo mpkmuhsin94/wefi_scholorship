@@ -795,7 +795,7 @@
       const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
-      cconst formatCollectionRow = (s) => {
+     const formatCollectionRow = (s) => {
   const m = s.months || {};
   const total = getPaidAmountForSponsorMonth(s.sponsor, 'All') || Number(s.paid || s.total || 0);
   const avg = Math.round(total / 12);
