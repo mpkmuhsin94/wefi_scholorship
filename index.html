@@ -379,7 +379,12 @@
           <input type="text" id="mNotes" placeholder="Notes (Sponsors only)" class="hidden sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm">
           <button onclick="saveMasterItem()" id="mSaveBtn" class="bg-teal-700 hover:bg-teal-600 text-white rounded-lg px-3 py-2 text-sm font-semibold">Save</button>
         </div>
-        <input type="text" id="mSearch" oninput="renderMasters()" placeholder="Search..." class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50">
+     <div class="flex flex-col sm:flex-row gap-2">
+  <select id="mZoneFilter" onchange="renderMasters()" class="hidden border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-slate-50 font-medium text-slate-700">
+    <option value="All">All Zones</option>
+  </select>
+  <input type="text" id="mSearch" oninput="renderMasters()" placeholder="Search..." class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50">
+</div>
         <div id="masterList" class="divide-y divide-slate-100 text-sm max-h-[60vh] overflow-y-auto"></div>
       </div>
 
@@ -1169,6 +1174,19 @@
         document.getElementById('mNotes').classList.toggle('hidden', !isSp);
         renderMasters();
       }
+      const zFilterEl = document.getElementById('mZoneFilter');
+zFilterEl.classList.toggle('hidden', !isSp);
+if (isSp) {
+  const zones = [...new Set([
+    ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
+    ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+  ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+  const prev = zFilterEl.value;
+  zFilterEl.innerHTML = `<option value="All">All Zones</option>` +
+    zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
+  if (zones.includes(prev)) zFilterEl.value = prev;
+  else zFilterEl.value = 'All';
+}
     }
 
     function resetMasterForm() {
@@ -1201,33 +1219,42 @@
       document.getElementById('masterPanel').scrollIntoView({ behavior: 'smooth' });
     }
 
-    function renderMasters() {
-      const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
-      const items = (db.masters[currentMasterType] || []).filter(i =>
-        !q || String(i.name || '').toLowerCase().includes(q) || String(i.zone || '').toLowerCase().includes(q)
-      );
-      document.getElementById('masterList').innerHTML = items.map(i => {
-        const stColor = i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600');
-        return `
-          <div class="py-2.5 flex justify-between items-start gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-semibold text-slate-800">${i.name}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${stColor}">${i.status}</span>
-              </div>
-              ${currentMasterType === 'sponsors' ? `
-                <p class="text-xs text-slate-500 mt-0.5">${i.zone || 'No Zone'} • ${i.phone || 'No Phone'} • AED ${Number(i.monthly || 0).toLocaleString()}/mo</p>
-                ${i.notes ? `<p class="text-xs text-amber-700 mt-0.5">Note: ${i.notes}</p>` : ''}
-              ` : ''}
-            </div>
-            <div class="flex gap-2 whitespace-nowrap">
-              <button onclick="editMasterItem('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
-              <button onclick="deleteMaster('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
-            </div>
-          </div>
-        `;
-      }).join('');
+  function renderMasters() {
+  const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
+  const zFilter = (currentMasterType === 'sponsors') ? (document.getElementById('mZoneFilter')?.value || 'All') : 'All';
+
+  const items = (db.masters[currentMasterType] || []).filter(i => {
+    if (currentMasterType === 'sponsors' && zFilter !== 'All') {
+      if (String(i.zone || '').trim().toLowerCase() !== zFilter.toLowerCase()) return false;
     }
+    return !q ||
+      String(i.name || '').toLowerCase().includes(q) ||
+      String(i.zone || '').toLowerCase().includes(q) ||
+      String(i.phone || '').toLowerCase().includes(q);
+  });
+
+  document.getElementById('masterList').innerHTML = items.map(i => {
+    const stColor = i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600');
+    return `
+      <div class="py-2.5 flex justify-between items-start gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="font-semibold text-slate-800">${i.name}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium ${stColor}">${i.status}</span>
+          </div>
+          ${currentMasterType === 'sponsors' ? `
+            <p class="text-xs text-slate-500 mt-0.5">${i.zone || 'No Zone'} • ${i.phone || 'No Phone'} • AED ${Number(i.monthly || 0).toLocaleString()}/mo</p>
+            ${i.notes ? `<p class="text-xs text-amber-700 mt-0.5">Note: ${i.notes}</p>` : ''}
+          ` : ''}
+        </div>
+        <div class="flex gap-2 whitespace-nowrap">
+          <button onclick="editMasterItem('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
+          <button onclick="deleteMaster('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
 
     async function saveMasterItem() {
       const item = {
