@@ -441,25 +441,34 @@
     }
 
     async function handleLogin() {
-      const u = document.getElementById('loginUser').value.trim();
-      const p = document.getElementById('loginPass').value;
-      const err = document.getElementById('loginError');
-      err.classList.add('hidden');
-      document.getElementById('loginBtn').textContent = 'Checking...';
-      try {
-        const res = await apiPost({ action: 'login', username: u, password: p });
-        if (!res.ok) {
-          err.textContent = res.error; err.classList.remove('hidden');
-        } else {
-          currentUser = res.user;
-          localStorage.setItem('ws_user', JSON.stringify(currentUser));
-          initApp();
-        }
-      } catch (e) {
-        err.textContent = 'Connection error. Check Apps Script deployment.'; err.classList.remove('hidden');
-      }
-      document.getElementById('loginBtn').textContent = 'Sign In';
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  if (!u || !p) {
+    err.textContent = 'Username and password required.';
+    err.classList.remove('hidden');
+    return;
+  }
+  err.classList.add('hidden');
+  btn.textContent = 'Checking...';
+  try {
+    const res = await apiPost({ action: 'login', username: u, password: p });
+    if (!res || !res.ok) {
+      err.textContent = (res && res.error) || 'Login failed.';
+      err.classList.remove('hidden');
+    } else {
+      currentUser = res.user;
+      localStorage.setItem('ws_user', JSON.stringify(currentUser));
+      initApp();
     }
+  } catch (e) {
+    console.error(e);
+    err.textContent = 'Connection error: ' + e.message;
+    err.classList.remove('hidden');
+  }
+  btn.textContent = 'Sign In';
+}
 
     function logout() {
       localStorage.removeItem('ws_user');
