@@ -93,7 +93,7 @@
     <section id="dashTab" class="hidden space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-          <p class="text-xs text-slate-500 font-medium">Target This Month</p>
+          <p class="text-xs text-slate-500 font-medium">Target This Month (Active)</p>
           <p id="kpiTargetMonth" class="text-xl font-bold text-slate-900 mt-1">-</p>
         </div>
         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
@@ -229,7 +229,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="text-xs font-semibold text-slate-600">Month</label>
-           <select id="addMonth" onchange="onSponsorSelected()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1">
+            <select id="addMonth" onchange="onSponsorSelected()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1">
               <option>Oct</option><option>Nov</option><option>Dec</option><option>Jan</option><option>Feb</option><option>Mar</option>
               <option>Apr</option><option>May</option><option>Jun</option><option>Jul</option><option>Aug</option><option>Sep</option>
             </select>
@@ -245,7 +245,7 @@
           <div>
             <label class="text-xs font-semibold text-slate-600">Sponsor Name</label>
             <input type="text" id="addSponsor" list="sponsorDatalist" oninput="onSponsorSelected()" onchange="onSponsorSelected()" placeholder="Select sponsor from zone" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1">
-         <p id="sponsorPayStatus" class="text-xs mt-1 font-semibold"></p>
+            <p id="sponsorPayStatus" class="text-xs mt-1 font-semibold"></p>
             <datalist id="sponsorDatalist"></datalist>
           </div>
           <div>
@@ -312,7 +312,13 @@
     <!-- WHATSAPP STATUS LIST -->
     <section id="pendTab" class="hidden space-y-4">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <select id="pSponsorStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
+            <option value="Active">Active Sponsors Only</option>
+            <option value="All">All Sponsor Statuses</option>
+            <option value="Completed">Completed Only</option>
+            <option value="Inactive">Inactive Only</option>
+          </select>
           <select id="pMonth" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
             <option value="All">All Months (Till Date)</option>
             <option>Oct</option><option>Nov</option><option>Dec</option><option>Jan</option><option>Feb</option><option>Mar</option>
@@ -322,7 +328,7 @@
             <option value="All">All Zones</option>
           </select>
           <select id="pStatus" onchange="renderPending()" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-slate-50">
-            <option value="all">All Sponsors (Paid & Pending)</option>
+            <option value="all">All (Paid & Pending)</option>
             <option value="due">Pending Only (⚫)</option>
             <option value="paid">Paid Only (✅)</option>
           </select>
@@ -353,19 +359,28 @@
         <button onclick="showSettingSub('txdelete')" class="bg-rose-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">✏️ Edit / Delete Entries</button>
       </div>
 
+      <!-- Master Data / Full Sponsor Edit Panel -->
       <div id="masterPanel" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-        <h3 id="masterTitle" class="text-sm font-bold text-teal-900">Manage Zones</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <div class="flex justify-between items-center">
+          <h3 id="masterTitle" class="text-sm font-bold text-teal-900">Manage Zones</h3>
+          <button onclick="resetMasterForm()" id="mCancelBtn" class="hidden text-xs text-rose-600 font-semibold">Cancel Edit</button>
+        </div>
+        <div id="masterFormGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <input type="hidden" id="mId">
           <input type="text" id="mName" placeholder="Name" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
-          <input type="text" id="mPhone" placeholder="Phone (Sponsors)" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <select id="mZone" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm"></select>
+          <input type="text" id="mPhone" placeholder="Phone (with country code)" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <input type="number" id="mMonthly" placeholder="Monthly Amount (AED)" class="hidden border border-slate-300 rounded-lg px-3 py-2 text-sm">
           <select id="mStatus" class="border border-slate-300 rounded-lg px-3 py-2 text-sm">
             <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
             <option value="Inactive">Inactive</option>
           </select>
-          <button onclick="saveMasterItem()" class="bg-teal-700 text-white rounded-lg px-3 py-2 text-sm font-semibold">Save</button>
+          <input type="text" id="mNotes" placeholder="Notes (Sponsors only)" class="hidden sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm">
+          <button onclick="saveMasterItem()" id="mSaveBtn" class="bg-teal-700 hover:bg-teal-600 text-white rounded-lg px-3 py-2 text-sm font-semibold">Save</button>
         </div>
-        <div id="masterList" class="divide-y divide-slate-100 text-sm"></div>
+        <input type="text" id="mSearch" oninput="renderMasters()" placeholder="Search..." class="w-full border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50">
+        <div id="masterList" class="divide-y divide-slate-100 text-sm max-h-[60vh] overflow-y-auto"></div>
       </div>
 
       <div id="userPanel" class="hidden bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
@@ -491,7 +506,9 @@
 
         const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const currentMonthShort = MONTH_NAMES[new Date().getMonth()];
-        const targetThisMonth = (db.sponsors || []).reduce((sum, s) => sum + (Number(s.monthly) || 0), 0);
+        const targetThisMonth = (db.sponsors || [])
+          .filter(s => String(s.sponsorStatus || 'Active').toLowerCase() === 'active')
+          .reduce((sum, s) => sum + (Number(s.monthly) || 0), 0);
         const collectedThisMonth = (db.transactions || [])
           .filter(t => String(t.month).toLowerCase() === currentMonthShort.toLowerCase())
           .reduce((sum, t) => sum + (Number(t.amount) || 0), 0);
@@ -504,6 +521,7 @@
         populatePendingZones();
         populateAddFormDropdowns();
         populateBulkDropdowns();
+        populateMasterZoneDropdown();
         document.getElementById('loader').classList.add('hidden');
         document.getElementById('dashTab').classList.remove('hidden');
         renderZoneSummary();
@@ -573,7 +591,7 @@
           <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
           <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
           <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
-          ${MONTHS.map(m => `<td class="px-2.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
+          ${MONTHS.map(m => `<td class="px-2 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
           <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
         </tr>
       `;
@@ -679,7 +697,7 @@
         ws[hCell].s = {
           fill: { fgColor: { rgb: bg } },
           font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 10 },
-          alignment: { vertical: 'center', horizontal: C >= 2 ? 'right' : 'left' }
+          alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status') ? 'left' : 'right' }
         };
       }
 
@@ -693,23 +711,17 @@
           let isBold = false;
 
           if (hName === 'name') {
-            fillRgb = 'EFF6FF';
-            fontColor = '1E3A8A';
-            isBold = true;
+            fillRgb = 'EFF6FF'; fontColor = '1E3A8A'; isBold = true;
           } else if (hName === 'monthly' || hName === 'yearly' || hName === 'offered') {
-            fillRgb = 'FFF7ED';
-            fontColor = '9A3412';
-            isBold = true;
+            fillRgb = 'FFF7ED'; fontColor = '9A3412'; isBold = true;
           } else if (hName === 'total' || hName === 'total get') {
-            fillRgb = 'ECFDF5';
-            fontColor = '065F46';
-            isBold = true;
+            fillRgb = 'ECFDF5'; fontColor = '065F46'; isBold = true;
           }
 
           ws[addr].s = {
             fill: { fgColor: { rgb: fillRgb } },
             font: { bold: isBold, color: { rgb: fontColor }, sz: 10 },
-            alignment: { vertical: 'center', horizontal: C >= 2 ? 'right' : 'left' }
+            alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status') ? 'left' : 'right' }
           };
         }
       }
@@ -769,8 +781,8 @@
       if (!selected.length) { alert('Please select at least one zone.'); return; }
 
       const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
-      const headers = ['Name', 'Mobile Number', 'Monthly', 'Yearly', ...MONTHS, 'Avg.', 'Total'];
-      const colWidths = [30, 18, 12, 12, ...MONTHS.map(() => 10), 10, 12];
+      const headers = ['Name', 'Mobile Number', 'Status', 'Monthly', 'Yearly', ...MONTHS, 'Avg.', 'Total'];
+      const colWidths = [30, 18, 12, 12, 12, ...MONTHS.map(() => 10), 10, 12];
       const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
@@ -781,6 +793,7 @@
         const row = {
           'Name': s.sponsor,
           'Mobile Number': s.phone || '',
+          'Status': s.sponsorStatus || 'Active',
           'Monthly': s.monthly || 0,
           'Yearly': s.yearly || ((s.monthly || 0) * 12)
         };
@@ -829,6 +842,7 @@
     }
 
     function renderPending() {
+      const spStatus = document.getElementById('pSponsorStatus').value;
       const mSel = document.getElementById('pMonth').value;
       const zSel = document.getElementById('pZone').value;
       const st = document.getElementById('pStatus').value;
@@ -842,6 +856,7 @@
       };
 
       const list = (db.sponsors || []).filter(s => {
+        if (spStatus !== 'All' && String(s.sponsorStatus || 'Active').toLowerCase() !== spStatus.toLowerCase()) return false;
         if (zSel !== 'All' && (s.zone || 'Unassigned').trim() !== zSel) return false;
         const paid = isPaidForSelection(s);
         if (st === 'paid' && !paid) return false;
@@ -904,10 +919,15 @@
       filterSponsorsByZone();
     }
 
+    function populateMasterZoneDropdown() {
+      const zList = [...new Set([...db.masters.zones.map(z => z.name), ...db.sponsors.map(s => s.zone), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
+      document.getElementById('mZone').innerHTML = zList.map(z => `<option value="${z}">${z}</option>`).join('');
+    }
+
     function filterSponsorsByZone() {
       const z = document.getElementById('addZone').value;
       const list = (db.sponsors || [])
-        .filter(s => (s.zone || '').trim() === z)
+        .filter(s => (s.zone || '').trim() === z && String(s.sponsorStatus || 'Active').toLowerCase() === 'active')
         .map(s => s.sponsor)
         .filter(Boolean)
         .sort();
@@ -916,35 +936,35 @@
       if (!editingTxObj) {
         document.getElementById('addSponsor').value = '';
         document.getElementById('addAmount').value = '';
+        document.getElementById('sponsorPayStatus').textContent = '';
       }
     }
 
-    // Sponsor സെലക്ട് ചെയ്യുമ്പോൾ Amount ഓട്ടോമാറ്റിക് ആയി വരുന്നു
-  function onSponsorSelected() {
-  const spName = document.getElementById('addSponsor').value.trim().toLowerCase();
-  const month = document.getElementById('addMonth').value;
-  const statusEl = document.getElementById('sponsorPayStatus');
-  if (!spName) {
-    if (statusEl) statusEl.textContent = '';
-    return;
-  }
+    function onSponsorSelected() {
+      const spName = document.getElementById('addSponsor').value.trim().toLowerCase();
+      const month = document.getElementById('addMonth').value;
+      const statusEl = document.getElementById('sponsorPayStatus');
+      if (!spName) {
+        if (statusEl) statusEl.textContent = '';
+        return;
+      }
 
-  const found = (db.sponsors || []).find(s => String(s.sponsor || '').trim().toLowerCase() === spName);
-  if (found && Number(found.monthly) > 0 && !editingTxObj) {
-    document.getElementById('addAmount').value = Number(found.monthly);
-  }
+      const found = (db.sponsors || []).find(s => String(s.sponsor || '').trim().toLowerCase() === spName);
+      if (found && Number(found.monthly) > 0 && !editingTxObj) {
+        document.getElementById('addAmount').value = Number(found.monthly);
+      }
 
-  const paidThisMonth = getPaidAmountForSponsorMonth(spName, month);
-  if (statusEl) {
-    if (paidThisMonth > 0) {
-      statusEl.className = 'text-xs mt-1 font-semibold text-emerald-700';
-      statusEl.textContent = `✅ Already Paid for ${month}: AED ${paidThisMonth.toLocaleString()}`;
-    } else {
-      statusEl.className = 'text-xs mt-1 font-semibold text-amber-700';
-      statusEl.textContent = `⚫ Not Paid yet for ${month}`;
+      const paidThisMonth = getPaidAmountForSponsorMonth(spName, month);
+      if (statusEl) {
+        if (paidThisMonth > 0) {
+          statusEl.className = 'text-xs mt-1 font-semibold text-emerald-700';
+          statusEl.textContent = `✅ Already Paid for ${month}: AED ${paidThisMonth.toLocaleString()}`;
+        } else {
+          statusEl.className = 'text-xs mt-1 font-semibold text-amber-700';
+          statusEl.textContent = `⚫ Not Paid yet for ${month}`;
+        }
+      }
     }
-  }
-}
 
     function populateBulkDropdowns() {
       const zActive = [...new Set((db.sponsors || []).map(s => (s.zone || '').trim()).filter(Boolean))].sort();
@@ -958,7 +978,10 @@
     function renderBulkList() {
       const month = document.getElementById('bulkMonth').value;
       const zone = document.getElementById('bulkZone').value;
-      const sponsors = (db.sponsors || []).filter(s => (s.zone || '').trim() === zone);
+      const sponsors = (db.sponsors || []).filter(s =>
+        (s.zone || '').trim() === zone &&
+        String(s.sponsorStatus || 'Active').toLowerCase() === 'active'
+      );
 
       document.getElementById('bulkBody').innerHTML = sponsors.map((s, idx) => {
         const paidThisMonth = getPaidAmountForSponsorMonth(s.sponsor, month);
@@ -1005,7 +1028,10 @@
       msg.className = 'text-xs p-2.5 rounded-lg ' + (res.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700');
       msg.textContent = res.ok ? res.message : res.error;
       msg.classList.remove('hidden');
-      if (res.ok) loadData();
+      if (res.ok) {
+        loadData();
+        setTimeout(() => msg.classList.add('hidden'), 2500);
+      }
     }
 
     function editTxById(txId) {
@@ -1037,6 +1063,7 @@
       document.getElementById('addAmount').value = '';
       document.getElementById('addSponsor').value = '';
       document.getElementById('addDesc').value = '';
+      document.getElementById('sponsorPayStatus').textContent = '';
     }
 
     async function submitNewData() {
@@ -1062,7 +1089,7 @@
       if (res.ok) {
         resetAddForm();
         loadData();
-        setTimeout(() => document.getElementById('addMsg').classList.add('hidden'), 2500);
+        setTimeout(() => msg.classList.add('hidden'), 2500);
       } else {
         btn.textContent = editingTxObj ? 'Update Transaction' : 'Save Transaction';
       }
@@ -1106,37 +1133,89 @@
         renderDeleteTxList();
       } else {
         currentMasterType = type;
+        resetMasterForm();
         document.getElementById('masterPanel').classList.remove('hidden');
         document.getElementById('masterTitle').textContent = `Manage ${type.charAt(0).toUpperCase() + type.slice(1)}`;
-        document.getElementById('mPhone').classList.toggle('hidden', type !== 'sponsors');
+        const isSp = (type === 'sponsors');
+        document.getElementById('mZone').classList.toggle('hidden', !isSp);
+        document.getElementById('mPhone').classList.toggle('hidden', !isSp);
+        document.getElementById('mMonthly').classList.toggle('hidden', !isSp);
+        document.getElementById('mNotes').classList.toggle('hidden', !isSp);
         renderMasters();
       }
     }
 
-    function renderMasters() {
+    function resetMasterForm() {
+      document.getElementById('mId').value = '';
+      document.getElementById('mName').value = '';
+      document.getElementById('mPhone').value = '';
+      document.getElementById('mMonthly').value = '';
+      document.getElementById('mStatus').value = 'Active';
+      document.getElementById('mNotes').value = '';
+      document.getElementById('mCancelBtn').classList.add('hidden');
+      document.getElementById('mSaveBtn').textContent = 'Save';
+    }
+
+    function editMasterItem(id) {
       const items = db.masters[currentMasterType] || [];
-      document.getElementById('masterList').innerHTML = items.map(i => `
-        <div class="py-2 flex justify-between items-center">
-          <div><span class="font-semibold">${i.name}</span> <span class="text-xs ml-1 px-2 py-0.5 rounded-full ${i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600'}">${i.status}</span></div>
-          <div class="flex gap-2">
-            <button onclick="deleteMaster('${i.id}')" class="text-xs text-rose-600 font-semibold">Delete</button>
+      const item = items.find(i => String(i.id) === String(id));
+      if (!item) return;
+      document.getElementById('mId').value = item.id;
+      document.getElementById('mName').value = item.name || '';
+      document.getElementById('mStatus').value = item.status || 'Active';
+      if (currentMasterType === 'sponsors') {
+        populateMasterZoneDropdown();
+        document.getElementById('mZone').value = item.zone || '';
+        document.getElementById('mPhone').value = item.phone || '';
+        document.getElementById('mMonthly').value = item.monthly || 0;
+        document.getElementById('mNotes').value = item.notes || '';
+      }
+      document.getElementById('mCancelBtn').classList.remove('hidden');
+      document.getElementById('mSaveBtn').textContent = 'Update';
+      document.getElementById('masterPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderMasters() {
+      const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
+      const items = (db.masters[currentMasterType] || []).filter(i =>
+        !q || String(i.name || '').toLowerCase().includes(q) || String(i.zone || '').toLowerCase().includes(q)
+      );
+      document.getElementById('masterList').innerHTML = items.map(i => {
+        const stColor = i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600');
+        return `
+          <div class="py-2.5 flex justify-between items-start gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-semibold text-slate-800">${i.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${stColor}">${i.status}</span>
+              </div>
+              ${currentMasterType === 'sponsors' ? `
+                <p class="text-xs text-slate-500 mt-0.5">${i.zone || 'No Zone'} • ${i.phone || 'No Phone'} • AED ${Number(i.monthly || 0).toLocaleString()}/mo</p>
+                ${i.notes ? `<p class="text-xs text-amber-700 mt-0.5">Note: ${i.notes}</p>` : ''}
+              ` : ''}
+            </div>
+            <div class="flex gap-2 whitespace-nowrap">
+              <button onclick="editMasterItem('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
+              <button onclick="deleteMaster('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     async function saveMasterItem() {
       const item = {
         id: document.getElementById('mId').value,
         name: document.getElementById('mName').value.trim(),
+        zone: document.getElementById('mZone').value,
         phone: document.getElementById('mPhone').value.trim(),
-        status: document.getElementById('mStatus').value
+        monthly: document.getElementById('mMonthly').value,
+        status: document.getElementById('mStatus').value,
+        notes: document.getElementById('mNotes').value.trim()
       };
-      if (!item.name) return;
+      if (!item.name) { alert('Name is required.'); return; }
       await apiPost({ action: 'saveMaster', type: currentMasterType, item });
-      document.getElementById('mId').value = '';
-      document.getElementById('mName').value = '';
-      document.getElementById('mPhone').value = '';
+      resetMasterForm();
       loadData();
     }
 
