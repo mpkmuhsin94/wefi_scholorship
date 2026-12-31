@@ -12,14 +12,16 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background: #f8fafc; color: #0f172a; }
     .print-only { display: none; }
+    @page { size: A4 landscape; margin: 8mm; }
     @media print {
       .no-print { display: none !important; }
       .print-only { display: block !important; }
-      body { background: #fff !important; padding: 0 !important; }
-      main { max-width: 100% !important; padding: 0 !important; }
-      #reportCard, #repExportCard { border: none !important; box-shadow: none !important; }
-      table { font-size: 11px !important; }
-      th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; width: 100% !important; }
+      main { max-width: 100% !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+      #reportCard, #repExportCard { border: none !important; box-shadow: none !important; width: 100% !important; }
+      .overflow-x-auto { overflow: visible !important; }
+      table { width: 100% !important; font-size: 9px !important; border-collapse: collapse !important; }
+      th, td { border: 1px solid #cbd5e1 !important; padding: 3px 4px !important; white-space: nowrap !important; }
     }
   </style>
 </head>
@@ -63,17 +65,18 @@
 
   <!-- HEADER -->
   <header id="appHeader" class="hidden bg-teal-800 text-white sticky top-0 z-30 shadow-sm no-print">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
+    <div class="w-full px-4 py-3 flex items-center justify-between gap-2 flex-wrap">
       <div>
         <h1 class="text-base sm:text-lg font-bold tracking-tight">EDUVATE</h1>
         <p id="userBadge" class="text-xs text-teal-200"></p>
       </div>
       <div class="flex gap-1.5 flex-wrap">
+        <button onclick="toggleFullScreenView()" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-medium">⛶ Full Screen</button>
         <button onclick="loadData()" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-medium">↻ Refresh</button>
         <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-medium">Logout</button>
       </div>
     </div>
-    <nav class="max-w-6xl mx-auto px-4 flex gap-4 text-xs sm:text-sm border-t border-teal-700 overflow-x-auto whitespace-nowrap">
+    <nav class="w-full px-4 flex gap-4 text-xs sm:text-sm border-t border-teal-700 overflow-x-auto whitespace-nowrap">
       <button id="tabDashBtn" onclick="switchTab('dash')" class="py-2.5 font-semibold border-b-2 border-white">Dashboard</button>
       <button id="tabAddBtn" onclick="switchTab('add')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">+ Add Data</button>
       <button id="tabRepBtn" onclick="switchTab('rep')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">Reports</button>
@@ -82,7 +85,7 @@
     </nav>
   </header>
 
-  <main id="appMain" class="hidden max-w-6xl mx-auto px-4 pt-4">
+  <main id="appMain" class="hidden w-full max-w-full px-3 sm:px-5 pt-4">
     <div id="loader" class="text-center py-12 text-slate-500 text-sm no-print">Loading latest data...</div>
 
     <!-- DASHBOARD -->
@@ -112,22 +115,22 @@
           <table class="w-full text-xs text-left whitespace-nowrap">
             <thead class="bg-teal-800 text-white uppercase">
               <tr>
-                <th class="px-3 py-2.5 sticky left-0 bg-teal-800">Zone</th>
-                <th class="px-2.5 py-2.5 text-right">Offer</th>
-                <th class="px-2.5 py-2.5 text-right">Total Get</th>
-                <th class="px-2.5 py-2.5 text-right">Oct</th>
-                <th class="px-2.5 py-2.5 text-right">Nov</th>
-                <th class="px-2.5 py-2.5 text-right">Dec</th>
-                <th class="px-2.5 py-2.5 text-right">Jan</th>
-                <th class="px-2.5 py-2.5 text-right">Feb</th>
-                <th class="px-2.5 py-2.5 text-right">Mar</th>
-                <th class="px-2.5 py-2.5 text-right">Apr</th>
-                <th class="px-2.5 py-2.5 text-right">May</th>
-                <th class="px-2.5 py-2.5 text-right">Jun</th>
-                <th class="px-2.5 py-2.5 text-right">Jul</th>
-                <th class="px-2.5 py-2.5 text-right">Aug</th>
-                <th class="px-2.5 py-2.5 text-right">Sep</th>
-                <th class="px-2.5 py-2.5 text-right">Avg.</th>
+                <th class="px-2.5 py-2 sticky left-0 bg-teal-800">Zone</th>
+                <th class="px-2 py-2 text-right">Offer</th>
+                <th class="px-2 py-2 text-right">Total Get</th>
+                <th class="px-1.5 py-2 text-right">Oct</th>
+                <th class="px-1.5 py-2 text-right">Nov</th>
+                <th class="px-1.5 py-2 text-right">Dec</th>
+                <th class="px-1.5 py-2 text-right">Jan</th>
+                <th class="px-1.5 py-2 text-right">Feb</th>
+                <th class="px-1.5 py-2 text-right">Mar</th>
+                <th class="px-1.5 py-2 text-right">Apr</th>
+                <th class="px-1.5 py-2 text-right">May</th>
+                <th class="px-1.5 py-2 text-right">Jun</th>
+                <th class="px-1.5 py-2 text-right">Jul</th>
+                <th class="px-1.5 py-2 text-right">Aug</th>
+                <th class="px-1.5 py-2 text-right">Sep</th>
+                <th class="px-2 py-2 text-right">Avg.</th>
               </tr>
             </thead>
             <tbody id="zoneSumBody" class="divide-y divide-slate-100"></tbody>
@@ -216,7 +219,6 @@
 
     <!-- COMBINED ADD DATA + BULK ADD TAB -->
     <section id="addTab" class="hidden space-y-5">
-      <!-- Mode Switcher Bar -->
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold text-teal-900">EDUVATE — Add Data (Single & Bulk)</h2>
@@ -365,9 +367,9 @@
       </div>
 
       <div id="repExportCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="print-only text-center py-4 border-b border-slate-300">
-          <h1 class="text-2xl font-bold text-slate-900">EDUVATE</h1>
-          <p id="repPrintMeta" class="text-xs text-slate-600 mt-1"></p>
+        <div class="print-only text-center py-2 border-b border-slate-300">
+          <h1 class="text-lg font-bold text-slate-900">EDUVATE</h1>
+          <p id="repPrintMeta" class="text-[10px] text-slate-600"></p>
         </div>
         <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center flex-wrap gap-2">
           <h3 id="repTitle" class="text-sm font-bold text-slate-800">Sponsor-wise Report</h3>
@@ -497,6 +499,22 @@
 
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
+    function toggleFullScreenView() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    function isSummaryOrTotalRow(name) {
+      const clean = String(name || '').trim().toLowerCase();
+      if (!clean) return true;
+      if (/^\d+$/.test(clean)) return true; // numeric-only total count rows like "10", "21"
+      if (clean === 'total' || clean === 'grand total' || clean === 'sub total' || clean === 'subtotal') return true;
+      return false;
+    }
+
     document.addEventListener('click', (e) => {
       if (!e.target.closest('.relative')) {
         ['ddMonths', 'ddZones', 'ddReceivers'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
@@ -594,7 +612,8 @@
 
         const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const currentMonthShort = MONTH_NAMES[new Date().getMonth()];
-        const targetThisMonth = (db.sponsors || [])
+        const validSponsors = (db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor));
+        const targetThisMonth = validSponsors
           .filter(s => String(s.sponsorStatus || 'Active').toLowerCase() === 'active')
           .reduce((sum, s) => sum + (Number(s.monthly) || 0), 0);
         const collectedThisMonth = (db.transactions || [])
@@ -666,7 +685,7 @@
         }
       });
 
-      (db.sponsors || []).forEach(s => {
+      (db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor)).forEach(s => {
         const z = ensureZone(s.zone);
         z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
       });
@@ -691,26 +710,26 @@
         const avg = Math.round(r.total / 12);
         const mCells = MONTHS.map(m => {
           totMonths[m] += r.months[m];
-          return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
+          return `<td class="px-1.5 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
         }).join('');
         return `
           <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
-            <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
-            <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+            <td class="px-2.5 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
+            <td class="px-2 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
             ${mCells}
-            <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
+            <td class="px-2 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
           </tr>
         `;
       }).join('');
 
       document.getElementById('zoneSumFoot').innerHTML = `
         <tr>
-          <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
-          <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
-          <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
-          ${MONTHS.map(m => `<td class="px-2.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
-          <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
+          <td class="px-2.5 py-2.5 sticky left-0 bg-slate-100">Total</td>
+          <td class="px-2 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
+          <td class="px-2 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
+          ${MONTHS.map(m => `<td class="px-1.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
+          <td class="px-2 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
         </tr>
       `;
       document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
@@ -722,7 +741,7 @@
       if (!sel) return;
       const zones = [...new Set([
         ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
-        ...(db.sponsors || []).map(s => String(s.zone || '').trim())
+        ...(db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor)).map(s => String(s.zone || '').trim())
       ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
       const prev = sel.value || 'All';
       sel.innerHTML = `<option value="All">All Zones</option>` +
@@ -737,9 +756,10 @@
       const mSel = document.getElementById('repMonth')?.value || 'All';
       const q = (document.getElementById('repSearch')?.value || '').trim().toLowerCase();
       const activeMonths = mSel === 'All' ? MONTHS : [mSel];
+      const cleanSponsors = (db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor));
 
       if (type === 'sponsor') {
-        const rows = (db.sponsors || []).filter(s => {
+        const rows = cleanSponsors.filter(s => {
           const zMatch = zSel === 'all' || String(s.zone || '').trim().toLowerCase() === zSel;
           const qMatch = !q ||
             String(s.sponsor || '').toLowerCase().includes(q) ||
@@ -782,7 +802,7 @@
             }
           }
         });
-        (db.sponsors || []).forEach(s => {
+        cleanSponsors.forEach(s => {
           const zClean = String(s.zone || 'Unassigned').trim() || 'Unassigned';
           const key = zClean.toLowerCase();
           if (zSel !== 'all' && key !== zSel) return;
@@ -804,7 +824,6 @@
         return { type, activeMonths, rows };
       }
 
-      // Monthly-wise
       const rows = activeMonths.map(m => {
         let collected = 0, txCount = 0;
         (db.transactions || []).forEach(t => {
@@ -837,14 +856,14 @@
       if (type === 'sponsor') {
         titleEl.textContent = 'EDUVATE — Sponsor-wise Report';
         headEl.innerHTML = `<tr>
-          <th class="px-3 py-2.5">Name</th>
-          <th class="px-3 py-2.5">Zone</th>
-          <th class="px-3 py-2.5">Mobile</th>
-          <th class="px-3 py-2.5">Status</th>
-          <th class="px-3 py-2.5 text-right">Monthly</th>
-          <th class="px-3 py-2.5 text-right">Yearly</th>
-          ${activeMonths.map(m => `<th class="px-2 py-2.5 text-right">${m}</th>`).join('')}
-          <th class="px-3 py-2.5 text-right">Total</th>
+          <th class="px-2.5 py-2">Name</th>
+          <th class="px-2 py-2">Zone</th>
+          <th class="px-2 py-2">Mobile</th>
+          <th class="px-2 py-2">Status</th>
+          <th class="px-2 py-2 text-right">Monthly</th>
+          <th class="px-2 py-2 text-right">Yearly</th>
+          ${activeMonths.map(m => `<th class="px-1.5 py-2 text-right">${m}</th>`).join('')}
+          <th class="px-2.5 py-2 text-right">Total</th>
         </tr>`;
         let sM = 0, sY = 0, sT = 0;
         const sMo = {}; activeMonths.forEach(m => sMo[m] = 0);
@@ -852,22 +871,22 @@
           sM += r.monthly; sY += r.yearly; sT += r.total;
           activeMonths.forEach(m => sMo[m] += r.monthVals[m]);
           return `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold text-slate-800">${r.name}</td>
-            <td class="px-3 py-2 text-slate-600">${r.zone}</td>
-            <td class="px-3 py-2 text-slate-600">${r.phone || '-'}</td>
-            <td class="px-3 py-2">${r.status}</td>
-            <td class="px-3 py-2 text-right">${r.monthly.toLocaleString()}</td>
-            <td class="px-3 py-2 text-right">${r.yearly.toLocaleString()}</td>
-            ${activeMonths.map(m => `<td class="px-2 py-2 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
-            <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-800">${r.name}</td>
+            <td class="px-2 py-1.5 text-slate-600">${r.zone}</td>
+            <td class="px-2 py-1.5 text-slate-600">${r.phone || '-'}</td>
+            <td class="px-2 py-1.5">${r.status}</td>
+            <td class="px-2 py-1.5 text-right">${r.monthly.toLocaleString()}</td>
+            <td class="px-2 py-1.5 text-right">${r.yearly.toLocaleString()}</td>
+            ${activeMonths.map(m => `<td class="px-1.5 py-1.5 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
+            <td class="px-2.5 py-1.5 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
           </tr>`;
         }).join('');
         footEl.innerHTML = `<tr>
-          <td class="px-3 py-2.5" colspan="4">Total (${rows.length} Sponsors)</td>
-          <td class="px-3 py-2.5 text-right">${sM.toLocaleString()}</td>
-          <td class="px-3 py-2.5 text-right">${sY.toLocaleString()}</td>
-          ${activeMonths.map(m => `<td class="px-2 py-2.5 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
-          <td class="px-3 py-2.5 text-right text-teal-900">AED ${sT.toLocaleString()}</td>
+          <td class="px-2.5 py-2" colspan="4">Total (${rows.length} Sponsors)</td>
+          <td class="px-2 py-2 text-right">${sM.toLocaleString()}</td>
+          <td class="px-2 py-2 text-right">${sY.toLocaleString()}</td>
+          ${activeMonths.map(m => `<td class="px-1.5 py-2 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
+          <td class="px-2.5 py-2 text-right text-teal-900">AED ${sT.toLocaleString()}</td>
         </tr>`;
         sumEl.textContent = `${rows.length} Sponsors • Total: AED ${sT.toLocaleString()}`;
         if (metaEl) metaEl.textContent = `Sponsor-wise Report | ${rows.length} Sponsors | Total: AED ${sT.toLocaleString()}`;
@@ -877,11 +896,11 @@
       if (type === 'zone') {
         titleEl.textContent = 'EDUVATE — Zone-wise Report';
         headEl.innerHTML = `<tr>
-          <th class="px-3 py-2.5">Zone</th>
-          <th class="px-3 py-2.5 text-right">Sponsors</th>
-          <th class="px-3 py-2.5 text-right">Offer (Yearly)</th>
-          ${activeMonths.map(m => `<th class="px-2 py-2.5 text-right">${m}</th>`).join('')}
-          <th class="px-3 py-2.5 text-right">Total Get</th>
+          <th class="px-2.5 py-2">Zone</th>
+          <th class="px-2 py-2 text-right">Sponsors</th>
+          <th class="px-2 py-2 text-right">Offer (Yearly)</th>
+          ${activeMonths.map(m => `<th class="px-1.5 py-2 text-right">${m}</th>`).join('')}
+          <th class="px-2.5 py-2 text-right">Total Get</th>
         </tr>`;
         let sSp = 0, sOff = 0, sTot = 0;
         const sMo = {}; activeMonths.forEach(m => sMo[m] = 0);
@@ -889,45 +908,44 @@
           sSp += r.sponsors; sOff += r.offer; sTot += r.total;
           activeMonths.forEach(m => sMo[m] += r.monthVals[m]);
           return `<tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold text-slate-800">${r.zone}</td>
-            <td class="px-3 py-2 text-right">${r.sponsors}</td>
-            <td class="px-3 py-2 text-right">AED ${r.offer.toLocaleString()}</td>
-            ${activeMonths.map(m => `<td class="px-2 py-2 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
-            <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+            <td class="px-2.5 py-1.5 font-semibold text-slate-800">${r.zone}</td>
+            <td class="px-2 py-1.5 text-right">${r.sponsors}</td>
+            <td class="px-2 py-1.5 text-right">AED ${r.offer.toLocaleString()}</td>
+            ${activeMonths.map(m => `<td class="px-1.5 py-1.5 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
+            <td class="px-2.5 py-1.5 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
           </tr>`;
         }).join('');
         footEl.innerHTML = `<tr>
-          <td class="px-3 py-2.5">Total (${rows.length} Zones)</td>
-          <td class="px-3 py-2.5 text-right">${sSp}</td>
-          <td class="px-3 py-2.5 text-right">AED ${sOff.toLocaleString()}</td>
-          ${activeMonths.map(m => `<td class="px-2 py-2.5 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
-          <td class="px-3 py-2.5 text-right text-teal-900">AED ${sTot.toLocaleString()}</td>
+          <td class="px-2.5 py-2">Total (${rows.length} Zones)</td>
+          <td class="px-2 py-2 text-right">${sSp}</td>
+          <td class="px-2 py-2 text-right">AED ${sOff.toLocaleString()}</td>
+          ${activeMonths.map(m => `<td class="px-1.5 py-2 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
+          <td class="px-2.5 py-2 text-right text-teal-900">AED ${sTot.toLocaleString()}</td>
         </tr>`;
         sumEl.textContent = `${rows.length} Zones • ${sSp} Sponsors • Total: AED ${sTot.toLocaleString()}`;
         if (metaEl) metaEl.textContent = `Zone-wise Report | ${rows.length} Zones | Total: AED ${sTot.toLocaleString()}`;
         return;
       }
 
-      // Monthly-wise
       titleEl.textContent = 'EDUVATE — Monthly-wise Report';
       headEl.innerHTML = `<tr>
-        <th class="px-3 py-2.5">Month</th>
-        <th class="px-3 py-2.5 text-right">Transactions</th>
-        <th class="px-3 py-2.5 text-right">Collected (AED)</th>
+        <th class="px-2.5 py-2">Month</th>
+        <th class="px-2 py-2 text-right">Transactions</th>
+        <th class="px-2.5 py-2 text-right">Collected (AED)</th>
       </tr>`;
       let sCnt = 0, sCol = 0;
       bodyEl.innerHTML = rows.map(r => {
         sCnt += r.txCount; sCol += r.collected;
         return `<tr class="hover:bg-slate-50">
-          <td class="px-3 py-2 font-semibold text-slate-800">${r.month}</td>
-          <td class="px-3 py-2 text-right">${r.txCount}</td>
-          <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.collected.toLocaleString()}</td>
+          <td class="px-2.5 py-1.5 font-semibold text-slate-800">${r.month}</td>
+          <td class="px-2 py-1.5 text-right">${r.txCount}</td>
+          <td class="px-2.5 py-1.5 text-right font-bold text-teal-800">AED ${r.collected.toLocaleString()}</td>
         </tr>`;
       }).join('');
       footEl.innerHTML = `<tr>
-        <td class="px-3 py-2.5">Total</td>
-        <td class="px-3 py-2.5 text-right">${sCnt}</td>
-        <td class="px-3 py-2.5 text-right text-teal-900">AED ${sCol.toLocaleString()}</td>
+        <td class="px-2.5 py-2">Total</td>
+        <td class="px-2 py-2 text-right">${sCnt}</td>
+        <td class="px-2.5 py-2 text-right text-teal-900">AED ${sCol.toLocaleString()}</td>
       </tr>`;
       sumEl.textContent = `${rows.length} Months • ${sCnt} Entries • Total: AED ${sCol.toLocaleString()}`;
       if (metaEl) metaEl.textContent = `Monthly-wise Report | ${sCnt} Entries | Total: AED ${sCol.toLocaleString()}`;
@@ -1132,7 +1150,7 @@
     }
 
     function openExportModal() {
-      const list = db.sponsors || [];
+      const list = (db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor));
       if (!list.length) { alert('No sponsor data found.'); return; }
       const zones = [...new Set(list.map(s => (s.zone || 'Unassigned').trim()))].sort();
       document.getElementById('exportSelectAll').checked = true;
@@ -1169,7 +1187,8 @@
       const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
       const headers = ['Name', 'Mobile Number', 'Status', 'Monthly', 'Yearly', ...MONTHS, 'Avg.', 'Total'];
       const colWidths = [30, 18, 12, 12, 12, ...MONTHS.map(() => 10), 10, 12];
-      const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
+      const list = (db.sponsors || [])
+        .filter(s => !isSummaryOrTotalRow(s.sponsor) && selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
       const formatCollectionRow = (s) => {
@@ -1221,7 +1240,7 @@
     }
 
     function populatePendingZones() {
-      const zones = [...new Set((db.sponsors || []).map(s => (s.zone || 'Unassigned').trim()))].sort();
+      const zones = [...new Set((db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor)).map(s => (s.zone || 'Unassigned').trim()))].sort();
       const el = document.getElementById('pZone');
       const prev = el.value;
       el.innerHTML = `<option value="All">All Zones</option>` + zones.map(z => `<option value="${z}">${z}</option>`).join('');
@@ -1243,6 +1262,7 @@
       };
 
       const list = (db.sponsors || []).filter(s => {
+        if (isSummaryOrTotalRow(s.sponsor)) return false;
         if (spStatus !== 'All' && String(s.sponsorStatus || 'Active').toLowerCase() !== spStatus.toLowerCase()) return false;
         if (zSel !== 'All' && (s.zone || 'Unassigned').trim() !== zSel) return false;
         const paid = isPaidForSelection(s);
@@ -1299,7 +1319,7 @@
     }
 
     function populateAddFormDropdowns() {
-      const zActive = [...new Set([...db.masters.zones.filter(z => z.status === 'Active').map(z => z.name), ...db.sponsors.map(s => s.zone), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
+      const zActive = [...new Set([...db.masters.zones.filter(z => z.status === 'Active').map(z => z.name), ...db.sponsors.filter(s => !isSummaryOrTotalRow(s.sponsor)).map(s => s.zone), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
       const rActive = [...new Set([...db.masters.receivers.filter(r => r.status === 'Active').map(r => r.name), ...db.transactions.map(t => t.receivedBy)])].filter(Boolean).sort();
       document.getElementById('addZone').innerHTML = zActive.map(z => `<option>${z}</option>`).join('');
       document.getElementById('addReceiver').innerHTML = rActive.map(r => `<option>${r}</option>`).join('');
@@ -1307,14 +1327,14 @@
     }
 
     function populateMasterZoneDropdown() {
-      const zList = [...new Set([...db.masters.zones.map(z => z.name), ...db.sponsors.map(s => s.zone), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
+      const zList = [...new Set([...db.masters.zones.map(z => z.name), ...db.sponsors.filter(s => !isSummaryOrTotalRow(s.sponsor)).map(s => s.zone), ...db.transactions.map(t => t.zone)])].filter(Boolean).sort();
       document.getElementById('mZone').innerHTML = zList.map(z => `<option value="${z}">${z}</option>`).join('');
     }
 
     function filterSponsorsByZone() {
       const z = document.getElementById('addZone').value;
       const list = (db.sponsors || [])
-        .filter(s => (s.zone || '').trim() === z && String(s.sponsorStatus || 'Active').toLowerCase() === 'active')
+        .filter(s => !isSummaryOrTotalRow(s.sponsor) && (s.zone || '').trim() === z && String(s.sponsorStatus || 'Active').toLowerCase() === 'active')
         .map(s => s.sponsor)
         .filter(Boolean)
         .sort();
@@ -1336,7 +1356,7 @@
         return;
       }
 
-      const found = (db.sponsors || []).find(s => String(s.sponsor || '').trim().toLowerCase() === spName);
+      const found = (db.sponsors || []).find(s => !isSummaryOrTotalRow(s.sponsor) && String(s.sponsor || '').trim().toLowerCase() === spName);
       if (found && Number(found.monthly) > 0 && !editingTxObj) {
         document.getElementById('addAmount').value = Number(found.monthly);
       }
@@ -1354,7 +1374,7 @@
     }
 
     function populateBulkDropdowns() {
-      const zActive = [...new Set((db.sponsors || []).map(s => (s.zone || '').trim()).filter(Boolean))].sort();
+      const zActive = [...new Set((db.sponsors || []).filter(s => !isSummaryOrTotalRow(s.sponsor)).map(s => (s.zone || '').trim()).filter(Boolean))].sort();
       const rActive = [...new Set([...(db.masters.receivers || []).filter(r => r.status === 'Active').map(r => r.name), ...db.transactions.map(t => t.receivedBy)])].filter(Boolean).sort();
       document.getElementById('bulkZone').innerHTML = zActive.map(z => `<option>${z}</option>`).join('');
       document.getElementById('bulkReceiver').innerHTML = rActive.map(r => `<option>${r}</option>`).join('');
@@ -1366,6 +1386,7 @@
       const month = document.getElementById('bulkMonth').value;
       const zone = document.getElementById('bulkZone').value;
       const sponsors = (db.sponsors || []).filter(s =>
+        !isSummaryOrTotalRow(s.sponsor) &&
         (s.zone || '').trim() === zone &&
         String(s.sponsorStatus || 'Active').toLowerCase() === 'active'
       );
@@ -1538,7 +1559,7 @@
           if (isSp) {
             const zones = [...new Set([
               ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
-              ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+              ...(db.masters?.sponsors || []).filter(s => !isSummaryOrTotalRow(s.name)).map(s => String(s.zone || '').trim())
             ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
             const prev = zFilterEl.value;
             zFilterEl.innerHTML = `<option value="All">All Zones</option>` +
@@ -1586,7 +1607,7 @@
         if (zFilterEl) {
           const zones = [...new Set([
             ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
-            ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+            ...(db.masters?.sponsors || []).filter(s => !isSummaryOrTotalRow(s.name)).map(s => String(s.zone || '').trim())
           ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
           const prev = zFilterEl.value || 'All';
@@ -1603,8 +1624,9 @@
       const zFilter = (currentMasterType === 'sponsors') ? (document.getElementById('mZoneFilter')?.value || 'All') : 'All';
 
       const items = (db.masters[currentMasterType] || []).filter(i => {
-        if (currentMasterType === 'sponsors' && zFilter !== 'All') {
-          if (String(i.zone || '').trim().toLowerCase() !== zFilter.toLowerCase()) return false;
+        if (currentMasterType === 'sponsors') {
+          if (isSummaryOrTotalRow(i.name)) return false;
+          if (zFilter !== 'All' && String(i.zone || '').trim().toLowerCase() !== zFilter.toLowerCase()) return false;
         }
         return !q ||
           String(i.name || '').toLowerCase().includes(q) ||
