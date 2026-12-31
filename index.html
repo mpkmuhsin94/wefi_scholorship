@@ -786,25 +786,26 @@
       const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
-      const formatCollectionRow = (s) => {
-        const m = s.months || {};
-        const total = getPaidAmountForSponsorMonth(s.sponsor, 'All') || Number(s.paid || s.total || 0);
-        const avg = Math.round(total / 12);
-        const row = {
-          'Name': s.sponsor,
-          'Mobile Number': s.phone || '',
-          'Status': s.sponsorStatus || 'Active',
-          'Monthly': s.monthly || 0,
-          'Yearly': s.yearly || ((s.monthly || 0) * 12)
-        };
-        MONTHS.forEach(mo => {
-          const liveVal = getPaidAmountForSponsorMonth(s.sponsor, mo);
-          row[mo] = liveVal || Number(m[mo] || 0);
-        });
-        row['Avg.'] = avg;
-        row['Total'] = total;
-        return row;
-      };
+      cconst formatCollectionRow = (s) => {
+  const m = s.months || {};
+  const total = getPaidAmountForSponsorMonth(s.sponsor, 'All') || Number(s.paid || s.total || 0);
+  const avg = Math.round(total / 12);
+  const cleanPhoneStr = String(s.phone || '').trim();
+  const row = {
+    'Name': String(s.sponsor || '').trim(),
+    'Mobile Number': cleanPhoneStr,
+    'Status': String(s.sponsorStatus || 'Active').trim(),
+    'Monthly': Number(s.monthly) || 0,
+    'Yearly': Number(s.yearly || ((Number(s.monthly) || 0) * 12))
+  };
+  MONTHS.forEach(mo => {
+    const liveVal = getPaidAmountForSponsorMonth(s.sponsor, mo);
+    row[mo] = liveVal || Number(m[mo] || 0);
+  });
+  row['Avg.'] = avg;
+  row['Total'] = total;
+  return row;
+};
 
       if (selected.length === 1) {
         const z = selected[0];
