@@ -17,9 +17,7 @@
       .print-only { display: block !important; }
       body { background: #fff !important; padding: 0 !important; }
       main { max-width: 100% !important; padding: 0 !important; }
-      #reportCard { border: none !important; box-shadow: none !important; }
-      #dashTab { display: block !important; }
-      #pendTab, #addTab, #bulkTab, #settingsTab { display: none !important; }
+      #reportCard, #repExportCard { border: none !important; box-shadow: none !important; }
       table { font-size: 11px !important; }
       th, td { border: 1px solid #cbd5e1 !important; padding: 6px !important; }
     }
@@ -72,15 +70,13 @@
       </div>
       <div class="flex gap-1.5 flex-wrap">
         <button onclick="loadData()" class="bg-teal-700 hover:bg-teal-600 px-2.5 py-1.5 rounded-lg text-xs font-medium">↻ Refresh</button>
-        <button onclick="openExportModal()" class="bg-emerald-500 hover:bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold">Export Excel</button>
-        <button onclick="exportFilteredPDF()" class="bg-white text-teal-900 hover:bg-teal-50 px-2.5 py-1.5 rounded-lg text-xs font-semibold">Export PDF</button>
         <button onclick="logout()" class="bg-rose-600 hover:bg-rose-700 px-2.5 py-1.5 rounded-lg text-xs font-medium">Logout</button>
       </div>
     </div>
     <nav class="max-w-6xl mx-auto px-4 flex gap-4 text-xs sm:text-sm border-t border-teal-700 overflow-x-auto whitespace-nowrap">
       <button id="tabDashBtn" onclick="switchTab('dash')" class="py-2.5 font-semibold border-b-2 border-white">Dashboard</button>
       <button id="tabAddBtn" onclick="switchTab('add')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">+ Add Data</button>
-      <button id="tabBulkBtn" onclick="switchTab('bulk')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">Bulk Add</button>
+      <button id="tabRepBtn" onclick="switchTab('rep')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">Reports</button>
       <button id="tabPendBtn" onclick="switchTab('pend')" class="py-2.5 font-medium text-teal-200 border-b-2 border-transparent">WhatsApp</button>
       <button id="tabSetBtn" onclick="switchTab('set')" class="hidden py-2.5 font-medium text-teal-200 border-b-2 border-transparent">⚙ Settings</button>
     </nav>
@@ -187,7 +183,7 @@
           <p id="printMeta" class="text-xs text-slate-600 mt-1"></p>
         </div>
         <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center flex-wrap gap-2 no-print">
-          <h3 class="text-sm font-bold text-slate-800">EDUVATE — Filtered Report</h3>
+          <h3 class="text-sm font-bold text-slate-800">EDUVATE — Filtered Transactions</h3>
           <div class="flex items-center gap-3">
             <div id="topStats" class="text-xs font-semibold text-teal-800"></div>
             <button onclick="exportFilteredReportExcel()" class="text-xs bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-lg font-semibold hover:bg-emerald-100">⬇ Report Excel</button>
@@ -218,15 +214,29 @@
       </div>
     </section>
 
-    <!-- ADD / EDIT DATA TAB -->
-    <section id="addTab" class="hidden">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 max-w-2xl mx-auto space-y-4">
-        <div class="flex justify-between items-center">
-          <h2 id="addFormTitle" class="text-base font-bold text-teal-900">EDUVATE — Add Data</h2>
+    <!-- COMBINED ADD DATA + BULK ADD TAB -->
+    <section id="addTab" class="hidden space-y-5">
+      <!-- Mode Switcher Bar -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-teal-900">EDUVATE — Add Data (Single & Bulk)</h2>
+          <p class="text-xs text-slate-500">Enter a single transaction or add multiple sponsors in bulk from one tab.</p>
+        </div>
+        <div class="flex gap-1.5 flex-wrap">
+          <button type="button" id="btnAddModeBoth" onclick="setAddTabMode('both')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white">Show Both</button>
+          <button type="button" id="btnAddModeSingle" onclick="setAddTabMode('single')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Single Entry</button>
+          <button type="button" id="btnAddModeBulk" onclick="setAddTabMode('bulk')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">Bulk Add</button>
+        </div>
+      </div>
+
+      <!-- Single Entry Card -->
+      <div id="singleAddCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex justify-between items-center border-b border-slate-100 pb-2">
+          <h3 id="addFormTitle" class="text-base font-bold text-teal-900">Single Transaction Entry</h3>
           <button onclick="resetAddForm()" id="cancelEditBtn" class="hidden text-xs text-rose-600 font-semibold">Cancel Edit</button>
         </div>
         <div id="addMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
           <div>
             <label class="text-xs font-semibold text-slate-600">Month</label>
             <select id="addMonth" onchange="onSponsorSelected()" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1">
@@ -256,19 +266,19 @@
             <label class="text-xs font-semibold text-slate-600">Received By</label>
             <select id="addReceiver" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1"></select>
           </div>
-          <div class="sm:col-span-2">
+          <div class="sm:col-span-2 md:col-span-3">
             <label class="text-xs font-semibold text-slate-600">Description / Reference Notes</label>
             <input type="text" id="addDesc" placeholder="e.g. Bank transfer to Zaman" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm mt-1">
           </div>
         </div>
         <button onclick="submitNewData()" id="addBtn" class="w-full bg-teal-800 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm">Save Transaction</button>
       </div>
-    </section>
 
-    <!-- BULK ADD TAB -->
-    <section id="bulkTab" class="hidden space-y-4">
-      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 class="text-base font-bold text-teal-900">EDUVATE — Bulk Add</h2>
+      <!-- Bulk Add Card -->
+      <div id="bulkAddCard" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="border-b border-slate-100 pb-2">
+          <h3 class="text-base font-bold text-teal-900">Bulk Add (Zone & Month)</h3>
+        </div>
         <div id="bulkMsg" class="hidden text-xs p-2.5 rounded-lg"></div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
@@ -306,6 +316,70 @@
           </table>
         </div>
         <button onclick="submitBulkData()" id="bulkSaveBtn" class="w-full bg-teal-800 hover:bg-teal-700 text-white font-semibold py-2.5 rounded-lg text-sm">Save Selected Entries</button>
+      </div>
+    </section>
+
+    <!-- REPORTS TAB (ZONE-WISE, MONTHLY-WISE, SPONSOR-WISE + EXPORT) -->
+    <section id="repTab" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 space-y-4 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-teal-900">EDUVATE — Reports & Export</h2>
+            <p class="text-xs text-slate-500">View and export Zone-wise, Monthly-wise, and Sponsor-wise collection reports.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openExportModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">⬇ Sponsor Matrix Excel (Zones)</button>
+            <button onclick="exportCustomReportExcel()" class="bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">⬇ Export Current View Excel</button>
+            <button onclick="exportReportTabPDF()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">🖨 Export PDF</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-lg border border-slate-200">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Report Type</label>
+            <select id="repType" onchange="renderReportsTab()" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white font-semibold text-slate-800">
+              <option value="sponsor">Sponsor-wise Report</option>
+              <option value="zone">Zone-wise Report</option>
+              <option value="monthly">Monthly-wise Report</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Zone</label>
+            <select id="repZone" onchange="renderReportsTab()" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-700">
+              <option value="All">All Zones</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Month</label>
+            <select id="repMonth" onchange="renderReportsTab()" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white text-slate-700">
+              <option value="All">All Months</option>
+              <option>Oct</option><option>Nov</option><option>Dec</option><option>Jan</option><option>Feb</option><option>Mar</option>
+              <option>Apr</option><option>May</option><option>Jun</option><option>Jul</option><option>Aug</option><option>Sep</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Search</label>
+            <input type="text" id="repSearch" oninput="renderReportsTab()" placeholder="Sponsor, phone or zone..." class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+          </div>
+        </div>
+      </div>
+
+      <div id="repExportCard" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="print-only text-center py-4 border-b border-slate-300">
+          <h1 class="text-2xl font-bold text-slate-900">EDUVATE</h1>
+          <p id="repPrintMeta" class="text-xs text-slate-600 mt-1"></p>
+        </div>
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex justify-between items-center flex-wrap gap-2">
+          <h3 id="repTitle" class="text-sm font-bold text-slate-800">Sponsor-wise Report</h3>
+          <span id="repSummaryText" class="text-xs font-semibold text-teal-800"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left whitespace-nowrap">
+            <thead id="repHead" class="bg-teal-800 text-white uppercase"></thead>
+            <tbody id="repBody" class="divide-y divide-slate-100"></tbody>
+            <tfoot id="repFoot" class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300"></tfoot>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -379,12 +453,12 @@
           <input type="text" id="mNotes" placeholder="Notes (Sponsors only)" class="hidden sm:col-span-2 border border-slate-300 rounded-lg px-3 py-2 text-sm">
           <button onclick="saveMasterItem()" id="mSaveBtn" class="bg-teal-700 hover:bg-teal-600 text-white rounded-lg px-3 py-2 text-sm font-semibold">Save</button>
         </div>
-     <div class="flex flex-col sm:flex-row gap-2">
-  <select id="mZoneFilter" onchange="renderMasters()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-slate-50 font-medium text-slate-700">
-    <option value="All">All Zones</option>
-  </select>
-  <input type="text" id="mSearch" oninput="renderMasters()" placeholder="Search..." class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50">
-</div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="mZoneFilter" onchange="renderMasters()" class="hidden border border-slate-300 rounded-lg px-3 py-1.5 text-xs bg-slate-50 font-medium text-slate-700">
+            <option value="All">All Zones</option>
+          </select>
+          <input type="text" id="mSearch" oninput="renderMasters()" placeholder="Search..." class="flex-1 border border-slate-200 rounded-lg px-3 py-1.5 text-xs bg-slate-50">
+        </div>
         <div id="masterList" class="divide-y divide-slate-100 text-sm max-h-[60vh] overflow-y-auto"></div>
       </div>
 
@@ -446,34 +520,34 @@
     }
 
     async function handleLogin() {
-  const u = document.getElementById('loginUser').value.trim();
-  const p = document.getElementById('loginPass').value;
-  const err = document.getElementById('loginError');
-  const btn = document.getElementById('loginBtn');
-  if (!u || !p) {
-    err.textContent = 'Username and password required.';
-    err.classList.remove('hidden');
-    return;
-  }
-  err.classList.add('hidden');
-  btn.textContent = 'Checking...';
-  try {
-    const res = await apiPost({ action: 'login', username: u, password: p });
-    if (!res || !res.ok) {
-      err.textContent = (res && res.error) || 'Login failed.';
-      err.classList.remove('hidden');
-    } else {
-      currentUser = res.user;
-      localStorage.setItem('ws_user', JSON.stringify(currentUser));
-      initApp();
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      const err = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      if (!u || !p) {
+        err.textContent = 'Username and password required.';
+        err.classList.remove('hidden');
+        return;
+      }
+      err.classList.add('hidden');
+      btn.textContent = 'Checking...';
+      try {
+        const res = await apiPost({ action: 'login', username: u, password: p });
+        if (!res || !res.ok) {
+          err.textContent = (res && res.error) || 'Login failed.';
+          err.classList.remove('hidden');
+        } else {
+          currentUser = res.user;
+          localStorage.setItem('ws_user', JSON.stringify(currentUser));
+          initApp();
+        }
+      } catch (e) {
+        console.error(e);
+        err.textContent = 'Connection error: ' + e.message;
+        err.classList.remove('hidden');
+      }
+      btn.textContent = 'Sign In';
     }
-  } catch (e) {
-    console.error(e);
-    err.textContent = 'Connection error: ' + e.message;
-    err.classList.remove('hidden');
-  }
-  btn.textContent = 'Sign In';
-}
 
     function logout() {
       localStorage.removeItem('ws_user');
@@ -529,17 +603,19 @@
 
         document.getElementById('kpiTargetMonth').textContent = `AED ${targetThisMonth.toLocaleString()}`;
         document.getElementById('kpiCollectedMonth').textContent = `AED ${collectedThisMonth.toLocaleString()}`;
-        document.getElementById('kpiBalance').textContent = db.summary.balanceUae || 'AED 0';
+        document.getElementById('kpiBalance').textContent = (db.summary && db.summary.balanceUae) || 'AED 0';
 
         buildDropdownFilters();
         populatePendingZones();
         populateAddFormDropdowns();
         populateBulkDropdowns();
         populateMasterZoneDropdown();
+        populateReportZoneOptions();
         document.getElementById('loader').classList.add('hidden');
         document.getElementById('dashTab').classList.remove('hidden');
         renderZoneSummary();
         applyFilters();
+        renderReportsTab();
         renderPending();
         renderMasters();
         renderUsers();
@@ -549,84 +625,369 @@
       }
     }
 
+    function setAddTabMode(mode) {
+      const sCard = document.getElementById('singleAddCard');
+      const bCard = document.getElementById('bulkAddCard');
+      sCard.classList.toggle('hidden', mode === 'bulk');
+      bCard.classList.toggle('hidden', mode === 'single');
+
+      const activeCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-800 text-white';
+      const idleCls = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+      document.getElementById('btnAddModeBoth').className = mode === 'both' ? activeCls : idleCls;
+      document.getElementById('btnAddModeSingle').className = mode === 'single' ? activeCls : idleCls;
+      document.getElementById('btnAddModeBulk').className = mode === 'bulk' ? activeCls : idleCls;
+    }
+
     function renderZoneSummary() {
-  const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
-  const zoneMap = {};
+      const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+      const zoneMap = {};
 
-  const normalizeZoneKey = (z) => String(z || 'Unassigned').trim().toLowerCase().replace(/\s+/g, ' ') || 'unassigned';
-  const formatZoneLabel = (z) => {
-    const clean = String(z || 'Unassigned').trim().replace(/\s+/g, ' ') || 'Unassigned';
-    if (clean.toLowerCase() === 'ras al khaimah') return 'Ras Al Khaimah';
-    return clean;
-  };
+      const normalizeZoneKey = (z) => String(z || 'Unassigned').trim().toLowerCase().replace(/\s+/g, ' ') || 'unassigned';
+      const formatZoneLabel = (z) => {
+        const clean = String(z || 'Unassigned').trim().replace(/\s+/g, ' ') || 'Unassigned';
+        if (clean.toLowerCase() === 'ras al khaimah') return 'Ras Al Khaimah';
+        return clean;
+      };
 
-  const ensureZone = (z) => {
-    const key = normalizeZoneKey(z);
-    if (!zoneMap[key]) {
-      zoneMap[key] = { zone: formatZoneLabel(z), offer: 0, total: 0, months: {} };
-      MONTHS.forEach(m => zoneMap[key].months[m] = 0);
-    } else if (formatZoneLabel(z) === 'Ras Al Khaimah') {
-      zoneMap[key].zone = 'Ras Al Khaimah';
+      const ensureZone = (z) => {
+        const key = normalizeZoneKey(z);
+        if (!zoneMap[key]) {
+          zoneMap[key] = { zone: formatZoneLabel(z), offer: 0, total: 0, months: {} };
+          MONTHS.forEach(m => zoneMap[key].months[m] = 0);
+        } else if (formatZoneLabel(z) === 'Ras Al Khaimah') {
+          zoneMap[key].zone = 'Ras Al Khaimah';
+        }
+        return zoneMap[key];
+      };
+
+      (db.masters?.zones || []).forEach(zItem => {
+        if (String(zItem.status || 'Active').toLowerCase() === 'active' && zItem.name) {
+          ensureZone(zItem.name);
+        }
+      });
+
+      (db.sponsors || []).forEach(s => {
+        const z = ensureZone(s.zone);
+        z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
+      });
+
+      (db.transactions || []).forEach(t => {
+        const z = ensureZone(t.zone);
+        const amt = Number(t.amount) || 0;
+        z.total += amt;
+        const mShort = String(t.month || '').trim().slice(0, 3).toLowerCase();
+        const matched = MONTHS.find(m => m.toLowerCase() === mShort);
+        if (matched) z.months[matched] += amt;
+      });
+
+      const rows = Object.values(zoneMap).sort((a, b) => a.zone.localeCompare(b.zone));
+      let totOffer = 0, totGet = 0;
+      const totMonths = {};
+      MONTHS.forEach(m => totMonths[m] = 0);
+
+      document.getElementById('zoneSumBody').innerHTML = rows.map(r => {
+        totOffer += r.offer;
+        totGet += r.total;
+        const avg = Math.round(r.total / 12);
+        const mCells = MONTHS.map(m => {
+          totMonths[m] += r.months[m];
+          return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
+        }).join('');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
+            <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
+            <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+            ${mCells}
+            <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('zoneSumFoot').innerHTML = `
+        <tr>
+          <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
+          <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
+          <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
+          ${MONTHS.map(m => `<td class="px-2.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
+          <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
+        </tr>
+      `;
+      document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
     }
-    return zoneMap[key];
-  };
 
-  // Pre-populate all Active zones from Master_Zones so all 14 zones appear
-  (db.masters?.zones || []).forEach(zItem => {
-    if (String(zItem.status || 'Active').toLowerCase() === 'active' && zItem.name) {
-      ensureZone(zItem.name);
+    /* REPORTS TAB LOGIC */
+    function populateReportZoneOptions() {
+      const sel = document.getElementById('repZone');
+      if (!sel) return;
+      const zones = [...new Set([
+        ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
+        ...(db.sponsors || []).map(s => String(s.zone || '').trim())
+      ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+      const prev = sel.value || 'All';
+      sel.innerHTML = `<option value="All">All Zones</option>` +
+        zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
+      sel.value = zones.includes(prev) ? prev : 'All';
     }
-  });
 
-  (db.sponsors || []).forEach(s => {
-    const z = ensureZone(s.zone);
-    z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
-  });
+    function getReportDataset() {
+      const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+      const type = document.getElementById('repType')?.value || 'sponsor';
+      const zSel = (document.getElementById('repZone')?.value || 'All').trim().toLowerCase();
+      const mSel = document.getElementById('repMonth')?.value || 'All';
+      const q = (document.getElementById('repSearch')?.value || '').trim().toLowerCase();
+      const activeMonths = mSel === 'All' ? MONTHS : [mSel];
 
-  (db.transactions || []).forEach(t => {
-    const z = ensureZone(t.zone);
-    const amt = Number(t.amount) || 0;
-    z.total += amt;
-    const mShort = String(t.month || '').trim().slice(0, 3).toLowerCase();
-    const matched = MONTHS.find(m => m.toLowerCase() === mShort);
-    if (matched) z.months[matched] += amt;
-  });
+      if (type === 'sponsor') {
+        const rows = (db.sponsors || []).filter(s => {
+          const zMatch = zSel === 'all' || String(s.zone || '').trim().toLowerCase() === zSel;
+          const qMatch = !q ||
+            String(s.sponsor || '').toLowerCase().includes(q) ||
+            String(s.zone || '').toLowerCase().includes(q) ||
+            String(s.phone || '').toLowerCase().includes(q);
+          return zMatch && qMatch;
+        }).map(s => {
+          const monthly = Number(s.monthly) || 0;
+          const yearly = Number(s.yearly || (monthly * 12));
+          const monthVals = {};
+          let periodTotal = 0;
+          activeMonths.forEach(m => {
+            const val = getPaidAmountForSponsorMonth(s.sponsor, m) || Number((s.months && s.months[m]) || 0);
+            monthVals[m] = val;
+            periodTotal += val;
+          });
+          return {
+            name: String(s.sponsor || '').trim(),
+            zone: String(s.zone || 'Unassigned').trim(),
+            phone: String(s.phone || '').trim(),
+            status: String(s.sponsorStatus || 'Active').trim(),
+            monthly,
+            yearly,
+            monthVals,
+            total: periodTotal
+          };
+        });
+        return { type, activeMonths, rows };
+      }
 
-  const rows = Object.values(zoneMap).sort((a, b) => a.zone.localeCompare(b.zone));
-  let totOffer = 0, totGet = 0;
-  const totMonths = {};
-  MONTHS.forEach(m => totMonths[m] = 0);
+      if (type === 'zone') {
+        const map = {};
+        (db.masters?.zones || []).forEach(zItem => {
+          if (String(zItem.status || 'Active').toLowerCase() === 'active' && zItem.name) {
+            const zClean = String(zItem.name).trim();
+            const key = zClean.toLowerCase();
+            if (zSel === 'all' || key === zSel) {
+              map[key] = { zone: zClean, sponsors: 0, offer: 0, total: 0, monthVals: {} };
+              activeMonths.forEach(m => map[key].monthVals[m] = 0);
+            }
+          }
+        });
+        (db.sponsors || []).forEach(s => {
+          const zClean = String(s.zone || 'Unassigned').trim() || 'Unassigned';
+          const key = zClean.toLowerCase();
+          if (zSel !== 'all' && key !== zSel) return;
+          if (!map[key]) {
+            map[key] = { zone: zClean, sponsors: 0, offer: 0, total: 0, monthVals: {} };
+            activeMonths.forEach(m => map[key].monthVals[m] = 0);
+          }
+          map[key].sponsors += 1;
+          map[key].offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
+          activeMonths.forEach(m => {
+            const val = getPaidAmountForSponsorMonth(s.sponsor, m) || Number((s.months && s.months[m]) || 0);
+            map[key].monthVals[m] += val;
+            map[key].total += val;
+          });
+        });
+        const rows = Object.values(map)
+          .filter(r => !q || r.zone.toLowerCase().includes(q))
+          .sort((a, b) => a.zone.localeCompare(b.zone));
+        return { type, activeMonths, rows };
+      }
 
-  document.getElementById('zoneSumBody').innerHTML = rows.map(r => {
-    totOffer += r.offer;
-    totGet += r.total;
-    const avg = Math.round(r.total / 12);
-    const mCells = MONTHS.map(m => {
-      totMonths[m] += r.months[m];
-      return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
-    }).join('');
-    return `
-      <tr class="hover:bg-slate-50">
-        <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
-        <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
-        <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
-        ${mCells}
-        <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
-      </tr>
-    `;
-  }).join('');
+      // Monthly-wise
+      const rows = activeMonths.map(m => {
+        let collected = 0, txCount = 0;
+        (db.transactions || []).forEach(t => {
+          const zMatch = zSel === 'all' || String(t.zone || '').trim().toLowerCase() === zSel;
+          const mMatch = String(t.month || '').trim().slice(0, 3).toLowerCase() === m.toLowerCase();
+          const qMatch = !q ||
+            String(t.sponsor || '').toLowerCase().includes(q) ||
+            String(t.zone || '').toLowerCase().includes(q);
+          if (zMatch && mMatch && qMatch) {
+            collected += Number(t.amount) || 0;
+            txCount += 1;
+          }
+        });
+        return { month: m, txCount, collected };
+      });
+      return { type, activeMonths, rows };
+    }
 
-  document.getElementById('zoneSumFoot').innerHTML = `
-    <tr>
-      <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
-      <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
-      <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
-      ${MONTHS.map(m => `<td class="px-2.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
-      <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
-    </tr>
-  `;
-  document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
-}
+    function renderReportsTab() {
+      populateReportZoneOptions();
+      const { type, activeMonths, rows } = getReportDataset();
+      const titleEl = document.getElementById('repTitle');
+      const sumEl = document.getElementById('repSummaryText');
+      const headEl = document.getElementById('repHead');
+      const bodyEl = document.getElementById('repBody');
+      const footEl = document.getElementById('repFoot');
+      const metaEl = document.getElementById('repPrintMeta');
+      if (!headEl || !bodyEl || !footEl) return;
+
+      if (type === 'sponsor') {
+        titleEl.textContent = 'EDUVATE — Sponsor-wise Report';
+        headEl.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Name</th>
+          <th class="px-3 py-2.5">Zone</th>
+          <th class="px-3 py-2.5">Mobile</th>
+          <th class="px-3 py-2.5">Status</th>
+          <th class="px-3 py-2.5 text-right">Monthly</th>
+          <th class="px-3 py-2.5 text-right">Yearly</th>
+          ${activeMonths.map(m => `<th class="px-2 py-2.5 text-right">${m}</th>`).join('')}
+          <th class="px-3 py-2.5 text-right">Total</th>
+        </tr>`;
+        let sM = 0, sY = 0, sT = 0;
+        const sMo = {}; activeMonths.forEach(m => sMo[m] = 0);
+        bodyEl.innerHTML = rows.map(r => {
+          sM += r.monthly; sY += r.yearly; sT += r.total;
+          activeMonths.forEach(m => sMo[m] += r.monthVals[m]);
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${r.name}</td>
+            <td class="px-3 py-2 text-slate-600">${r.zone}</td>
+            <td class="px-3 py-2 text-slate-600">${r.phone || '-'}</td>
+            <td class="px-3 py-2">${r.status}</td>
+            <td class="px-3 py-2 text-right">${r.monthly.toLocaleString()}</td>
+            <td class="px-3 py-2 text-right">${r.yearly.toLocaleString()}</td>
+            ${activeMonths.map(m => `<td class="px-2 py-2 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
+            <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+        footEl.innerHTML = `<tr>
+          <td class="px-3 py-2.5" colspan="4">Total (${rows.length} Sponsors)</td>
+          <td class="px-3 py-2.5 text-right">${sM.toLocaleString()}</td>
+          <td class="px-3 py-2.5 text-right">${sY.toLocaleString()}</td>
+          ${activeMonths.map(m => `<td class="px-2 py-2.5 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
+          <td class="px-3 py-2.5 text-right text-teal-900">AED ${sT.toLocaleString()}</td>
+        </tr>`;
+        sumEl.textContent = `${rows.length} Sponsors • Total: AED ${sT.toLocaleString()}`;
+        if (metaEl) metaEl.textContent = `Sponsor-wise Report | ${rows.length} Sponsors | Total: AED ${sT.toLocaleString()}`;
+        return;
+      }
+
+      if (type === 'zone') {
+        titleEl.textContent = 'EDUVATE — Zone-wise Report';
+        headEl.innerHTML = `<tr>
+          <th class="px-3 py-2.5">Zone</th>
+          <th class="px-3 py-2.5 text-right">Sponsors</th>
+          <th class="px-3 py-2.5 text-right">Offer (Yearly)</th>
+          ${activeMonths.map(m => `<th class="px-2 py-2.5 text-right">${m}</th>`).join('')}
+          <th class="px-3 py-2.5 text-right">Total Get</th>
+        </tr>`;
+        let sSp = 0, sOff = 0, sTot = 0;
+        const sMo = {}; activeMonths.forEach(m => sMo[m] = 0);
+        bodyEl.innerHTML = rows.map(r => {
+          sSp += r.sponsors; sOff += r.offer; sTot += r.total;
+          activeMonths.forEach(m => sMo[m] += r.monthVals[m]);
+          return `<tr class="hover:bg-slate-50">
+            <td class="px-3 py-2 font-semibold text-slate-800">${r.zone}</td>
+            <td class="px-3 py-2 text-right">${r.sponsors}</td>
+            <td class="px-3 py-2 text-right">AED ${r.offer.toLocaleString()}</td>
+            ${activeMonths.map(m => `<td class="px-2 py-2 text-right">${r.monthVals[m].toLocaleString()}</td>`).join('')}
+            <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+          </tr>`;
+        }).join('');
+        footEl.innerHTML = `<tr>
+          <td class="px-3 py-2.5">Total (${rows.length} Zones)</td>
+          <td class="px-3 py-2.5 text-right">${sSp}</td>
+          <td class="px-3 py-2.5 text-right">AED ${sOff.toLocaleString()}</td>
+          ${activeMonths.map(m => `<td class="px-2 py-2.5 text-right">${sMo[m].toLocaleString()}</td>`).join('')}
+          <td class="px-3 py-2.5 text-right text-teal-900">AED ${sTot.toLocaleString()}</td>
+        </tr>`;
+        sumEl.textContent = `${rows.length} Zones • ${sSp} Sponsors • Total: AED ${sTot.toLocaleString()}`;
+        if (metaEl) metaEl.textContent = `Zone-wise Report | ${rows.length} Zones | Total: AED ${sTot.toLocaleString()}`;
+        return;
+      }
+
+      // Monthly-wise
+      titleEl.textContent = 'EDUVATE — Monthly-wise Report';
+      headEl.innerHTML = `<tr>
+        <th class="px-3 py-2.5">Month</th>
+        <th class="px-3 py-2.5 text-right">Transactions</th>
+        <th class="px-3 py-2.5 text-right">Collected (AED)</th>
+      </tr>`;
+      let sCnt = 0, sCol = 0;
+      bodyEl.innerHTML = rows.map(r => {
+        sCnt += r.txCount; sCol += r.collected;
+        return `<tr class="hover:bg-slate-50">
+          <td class="px-3 py-2 font-semibold text-slate-800">${r.month}</td>
+          <td class="px-3 py-2 text-right">${r.txCount}</td>
+          <td class="px-3 py-2 text-right font-bold text-teal-800">AED ${r.collected.toLocaleString()}</td>
+        </tr>`;
+      }).join('');
+      footEl.innerHTML = `<tr>
+        <td class="px-3 py-2.5">Total</td>
+        <td class="px-3 py-2.5 text-right">${sCnt}</td>
+        <td class="px-3 py-2.5 text-right text-teal-900">AED ${sCol.toLocaleString()}</td>
+      </tr>`;
+      sumEl.textContent = `${rows.length} Months • ${sCnt} Entries • Total: AED ${sCol.toLocaleString()}`;
+      if (metaEl) metaEl.textContent = `Monthly-wise Report | ${sCnt} Entries | Total: AED ${sCol.toLocaleString()}`;
+    }
+
+    function exportCustomReportExcel() {
+      const { type, activeMonths, rows } = getReportDataset();
+      let data = [], headers = [], widths = [];
+
+      if (type === 'sponsor') {
+        headers = ['Name', 'Zone', 'Mobile Number', 'Status', 'Monthly', 'Yearly', ...activeMonths, 'Total'];
+        widths = [30, 18, 18, 12, 12, 12, ...activeMonths.map(() => 10), 12];
+        data = rows.map(r => {
+          const obj = {
+            'Name': r.name,
+            'Zone': r.zone,
+            'Mobile Number': r.phone,
+            'Status': r.status,
+            'Monthly': r.monthly,
+            'Yearly': r.yearly
+          };
+          activeMonths.forEach(m => obj[m] = r.monthVals[m]);
+          obj['Total'] = r.total;
+          return obj;
+        });
+      } else if (type === 'zone') {
+        headers = ['Zone', 'Sponsors', 'Offer (Yearly)', ...activeMonths, 'Total Get'];
+        widths = [22, 12, 14, ...activeMonths.map(() => 10), 14];
+        data = rows.map(r => {
+          const obj = {
+            'Zone': r.zone,
+            'Sponsors': r.sponsors,
+            'Offer (Yearly)': r.offer
+          };
+          activeMonths.forEach(m => obj[m] = r.monthVals[m]);
+          obj['Total Get'] = r.total;
+          return obj;
+        });
+      } else {
+        headers = ['Month', 'Transactions', 'Collected (AED)'];
+        widths = [14, 15, 18];
+        data = rows.map(r => ({
+          'Month': r.month,
+          'Transactions': r.txCount,
+          'Collected (AED)': r.collected
+        }));
+      }
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.json_to_sheet(data, { header: headers });
+      styleWorksheet(ws, headers, data.length, widths);
+      XLSX.utils.book_append_sheet(wb, ws, `${type.toUpperCase()}_Report`);
+      XLSX.writeFile(wb, `EDUVATE_${type}_Report_${new Date().toISOString().slice(0,10)}.xlsx`);
+    }
+
+    function exportReportTabPDF() {
+      switchTab('rep');
+      renderReportsTab();
+      setTimeout(() => window.print(), 200);
+    }
 
     function toggleFilterBox() {
       const body = document.getElementById('filterBody');
@@ -706,11 +1067,6 @@
       `).join('');
     }
 
-    function exportFilteredPDF() {
-      switchTab('dash');
-      setTimeout(() => window.print(), 200);
-    }
-
     function styleWorksheet(ws, headers, rowCount, colWidths) {
       ws['!cols'] = colWidths.map(w => ({ wch: w }));
       const range = XLSX.utils.decode_range(ws['!ref']);
@@ -721,13 +1077,13 @@
         const hName = String(headers[C] || '').toLowerCase();
         let bg = '0F766E';
         if (hName === 'name') bg = '1E3A8A';
-        else if (hName === 'monthly' || hName === 'yearly' || hName === 'offered') bg = '7C2D12';
-        else if (hName === 'total' || hName === 'total get') bg = '065F46';
+        else if (hName === 'monthly' || hName === 'yearly' || hName === 'offered' || hName === 'offer (yearly)') bg = '7C2D12';
+        else if (hName === 'total' || hName === 'total get' || hName === 'collected (aed)') bg = '065F46';
 
         ws[hCell].s = {
           fill: { fgColor: { rgb: bg } },
           font: { bold: true, color: { rgb: 'FFFFFF' }, sz: 10 },
-          alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status') ? 'left' : 'right' }
+          alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status' || hName === 'zone' || hName === 'month') ? 'left' : 'right' }
         };
       }
 
@@ -742,16 +1098,16 @@
 
           if (hName === 'name') {
             fillRgb = 'EFF6FF'; fontColor = '1E3A8A'; isBold = true;
-          } else if (hName === 'monthly' || hName === 'yearly' || hName === 'offered') {
+          } else if (hName === 'monthly' || hName === 'yearly' || hName === 'offered' || hName === 'offer (yearly)') {
             fillRgb = 'FFF7ED'; fontColor = '9A3412'; isBold = true;
-          } else if (hName === 'total' || hName === 'total get') {
+          } else if (hName === 'total' || hName === 'total get' || hName === 'collected (aed)') {
             fillRgb = 'ECFDF5'; fontColor = '065F46'; isBold = true;
           }
 
           ws[addr].s = {
             fill: { fgColor: { rgb: fillRgb } },
             font: { bold: isBold, color: { rgb: fontColor }, sz: 10 },
-            alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status') ? 'left' : 'right' }
+            alignment: { vertical: 'center', horizontal: (hName === 'name' || hName === 'mobile number' || hName === 'status' || hName === 'zone' || hName === 'month') ? 'left' : 'right' }
           };
         }
       }
@@ -816,26 +1172,26 @@
       const list = (db.sponsors || []).filter(s => selected.includes((s.zone || 'Unassigned').trim()));
       const wb = XLSX.utils.book_new();
 
-     const formatCollectionRow = (s) => {
-  const m = s.months || {};
-  const total = getPaidAmountForSponsorMonth(s.sponsor, 'All') || Number(s.paid || s.total || 0);
-  const avg = Math.round(total / 12);
-  const cleanPhoneStr = String(s.phone || '').trim();
-  const row = {
-    'Name': String(s.sponsor || '').trim(),
-    'Mobile Number': cleanPhoneStr,
-    'Status': String(s.sponsorStatus || 'Active').trim(),
-    'Monthly': Number(s.monthly) || 0,
-    'Yearly': Number(s.yearly || ((Number(s.monthly) || 0) * 12))
-  };
-  MONTHS.forEach(mo => {
-    const liveVal = getPaidAmountForSponsorMonth(s.sponsor, mo);
-    row[mo] = liveVal || Number(m[mo] || 0);
-  });
-  row['Avg.'] = avg;
-  row['Total'] = total;
-  return row;
-};
+      const formatCollectionRow = (s) => {
+        const m = s.months || {};
+        const total = getPaidAmountForSponsorMonth(s.sponsor, 'All') || Number(s.paid || s.total || 0);
+        const avg = Math.round(total / 12);
+        const cleanPhoneStr = String(s.phone || '').trim();
+        const row = {
+          'Name': String(s.sponsor || '').trim(),
+          'Mobile Number': cleanPhoneStr,
+          'Status': String(s.sponsorStatus || 'Active').trim(),
+          'Monthly': Number(s.monthly) || 0,
+          'Yearly': Number(s.yearly || ((Number(s.monthly) || 0) * 12))
+        };
+        MONTHS.forEach(mo => {
+          const liveVal = getPaidAmountForSponsorMonth(s.sponsor, mo);
+          row[mo] = liveVal || Number(m[mo] || 0);
+        });
+        row['Avg.'] = avg;
+        row['Total'] = total;
+        return row;
+      };
 
       if (selected.length === 1) {
         const z = selected[0];
@@ -1083,12 +1439,13 @@
         document.getElementById('addDate').value = `${yyyy}-${mm}-${dd}`;
       }
       document.getElementById('addBtn').textContent = 'Update Transaction';
+      setAddTabMode('single');
       switchTab('add');
     }
 
     function resetAddForm() {
       editingTxObj = null;
-      document.getElementById('addFormTitle').textContent = 'EDUVATE — Add Data';
+      document.getElementById('addFormTitle').textContent = 'Single Transaction Entry';
       document.getElementById('cancelEditBtn').classList.add('hidden');
       document.getElementById('addBtn').textContent = 'Save Transaction';
       document.getElementById('addAmount').value = '';
@@ -1157,10 +1514,14 @@
       document.getElementById('masterPanel').classList.add('hidden');
       document.getElementById('userPanel').classList.add('hidden');
       document.getElementById('txDeletePanel').classList.add('hidden');
+      const zFilterEl = document.getElementById('mZoneFilter');
+
       if (type === 'users') {
         document.getElementById('userPanel').classList.remove('hidden');
+        if (zFilterEl) zFilterEl.classList.add('hidden');
       } else if (type === 'txdelete') {
         document.getElementById('txDeletePanel').classList.remove('hidden');
+        if (zFilterEl) zFilterEl.classList.add('hidden');
         renderDeleteTxList();
       } else {
         currentMasterType = type;
@@ -1172,21 +1533,21 @@
         document.getElementById('mPhone').classList.toggle('hidden', !isSp);
         document.getElementById('mMonthly').classList.toggle('hidden', !isSp);
         document.getElementById('mNotes').classList.toggle('hidden', !isSp);
+        if (zFilterEl) {
+          zFilterEl.classList.toggle('hidden', !isSp);
+          if (isSp) {
+            const zones = [...new Set([
+              ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
+              ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+            ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+            const prev = zFilterEl.value;
+            zFilterEl.innerHTML = `<option value="All">All Zones</option>` +
+              zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
+            zFilterEl.value = zones.includes(prev) ? prev : 'All';
+          }
+        }
         renderMasters();
       }
-      const zFilterEl = document.getElementById('mZoneFilter');
-zFilterEl.classList.toggle('hidden', !isSp);
-if (isSp) {
-  const zones = [...new Set([
-    ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
-    ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
-  ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
-  const prev = zFilterEl.value;
-  zFilterEl.innerHTML = `<option value="All">All Zones</option>` +
-    zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
-  if (zones.includes(prev)) zFilterEl.value = prev;
-  else zFilterEl.value = 'All';
-}
     }
 
     function resetMasterForm() {
@@ -1219,60 +1580,60 @@ if (isSp) {
       document.getElementById('masterPanel').scrollIntoView({ behavior: 'smooth' });
     }
 
-  function renderMasters() {
-    if (currentMasterType === 'sponsors') {
-  const zFilterEl = document.getElementById('mZoneFilter');
-  if (zFilterEl) {
-    const zones = [...new Set([
-      ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
-      ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
-    ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+    function renderMasters() {
+      if (currentMasterType === 'sponsors') {
+        const zFilterEl = document.getElementById('mZoneFilter');
+        if (zFilterEl) {
+          const zones = [...new Set([
+            ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
+            ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+          ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
 
-    const prev = zFilterEl.value || 'All';
-    const expectedOptions = '<option value="All">All Zones</option>' +
-      zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
+          const prev = zFilterEl.value || 'All';
+          const expectedOptions = '<option value="All">All Zones</option>' +
+            zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
 
-    if (zFilterEl.innerHTML !== expectedOptions) {
-      zFilterEl.innerHTML = expectedOptions;
-      zFilterEl.value = zones.includes(prev) ? prev : 'All';
-    }
-  }
-}
-  const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
-  const zFilter = (currentMasterType === 'sponsors') ? (document.getElementById('mZoneFilter')?.value || 'All') : 'All';
+          if (zFilterEl.innerHTML !== expectedOptions) {
+            zFilterEl.innerHTML = expectedOptions;
+            zFilterEl.value = zones.includes(prev) ? prev : 'All';
+          }
+        }
+      }
+      const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
+      const zFilter = (currentMasterType === 'sponsors') ? (document.getElementById('mZoneFilter')?.value || 'All') : 'All';
 
-  const items = (db.masters[currentMasterType] || []).filter(i => {
-    if (currentMasterType === 'sponsors' && zFilter !== 'All') {
-      if (String(i.zone || '').trim().toLowerCase() !== zFilter.toLowerCase()) return false;
-    }
-    return !q ||
-      String(i.name || '').toLowerCase().includes(q) ||
-      String(i.zone || '').toLowerCase().includes(q) ||
-      String(i.phone || '').toLowerCase().includes(q);
-  });
+      const items = (db.masters[currentMasterType] || []).filter(i => {
+        if (currentMasterType === 'sponsors' && zFilter !== 'All') {
+          if (String(i.zone || '').trim().toLowerCase() !== zFilter.toLowerCase()) return false;
+        }
+        return !q ||
+          String(i.name || '').toLowerCase().includes(q) ||
+          String(i.zone || '').toLowerCase().includes(q) ||
+          String(i.phone || '').toLowerCase().includes(q);
+      });
 
-  document.getElementById('masterList').innerHTML = items.map(i => {
-    const stColor = i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600');
-    return `
-      <div class="py-2.5 flex justify-between items-start gap-2">
-        <div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="font-semibold text-slate-800">${i.name}</span>
-            <span class="text-xs px-2 py-0.5 rounded-full font-medium ${stColor}">${i.status}</span>
+      document.getElementById('masterList').innerHTML = items.map(i => {
+        const stColor = i.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : (i.status === 'Completed' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-600');
+        return `
+          <div class="py-2.5 flex justify-between items-start gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-semibold text-slate-800">${i.name}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${stColor}">${i.status}</span>
+              </div>
+              ${currentMasterType === 'sponsors' ? `
+                <p class="text-xs text-slate-500 mt-0.5">${i.zone || 'No Zone'} • ${i.phone || 'No Phone'} • AED ${Number(i.monthly || 0).toLocaleString()}/mo</p>
+                ${i.notes ? `<p class="text-xs text-amber-700 mt-0.5">Note: ${i.notes}</p>` : ''}
+              ` : ''}
+            </div>
+            <div class="flex gap-2 whitespace-nowrap">
+              <button onclick="editMasterItem('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
+              <button onclick="deleteMaster('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
+            </div>
           </div>
-          ${currentMasterType === 'sponsors' ? `
-            <p class="text-xs text-slate-500 mt-0.5">${i.zone || 'No Zone'} • ${i.phone || 'No Phone'} • AED ${Number(i.monthly || 0).toLocaleString()}/mo</p>
-            ${i.notes ? `<p class="text-xs text-amber-700 mt-0.5">Note: ${i.notes}</p>` : ''}
-          ` : ''}
-        </div>
-        <div class="flex gap-2 whitespace-nowrap">
-          <button onclick="editMasterItem('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded font-semibold">Edit</button>
-          <button onclick="deleteMaster('${String(i.id).replace(/'/g, "\\'")}')" class="text-xs bg-rose-50 text-rose-600 border border-rose-200 px-2.5 py-1 rounded font-semibold">Delete</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-}
+        `;
+      }).join('');
+    }
 
     async function saveMasterItem() {
       const item = {
@@ -1329,11 +1690,30 @@ if (isSp) {
     }
 
     function switchTab(tab) {
-      ['dash','add','bulk','pend','set'].forEach(t => {
-        document.getElementById(t === 'set' ? 'settingsTab' : t + 'Tab')?.classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById('tab' + t.charAt(0).toUpperCase() + t.slice(1) + 'Btn');
-        if (btn) btn.className = t === tab ? 'py-2.5 font-semibold border-b-2 border-white' : 'py-2.5 font-medium text-teal-200 border-b-2 border-transparent';
+      const map = {
+        dash: 'dashTab',
+        add: 'addTab',
+        rep: 'repTab',
+        pend: 'pendTab',
+        set: 'settingsTab'
+      };
+      const btnMap = {
+        dash: 'tabDashBtn',
+        add: 'tabAddBtn',
+        rep: 'tabRepBtn',
+        pend: 'tabPendBtn',
+        set: 'tabSetBtn'
+      };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k])?.classList.toggle('hidden', k !== tab);
+        const btn = document.getElementById(btnMap[k]);
+        if (btn) {
+          btn.className = k === tab
+            ? 'py-2.5 font-semibold border-b-2 border-white'
+            : 'py-2.5 font-medium text-teal-200 border-b-2 border-transparent';
+        }
       });
+      if (tab === 'rep') renderReportsTab();
     }
 
     if (currentUser) initApp();
