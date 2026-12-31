@@ -545,67 +545,83 @@
     }
 
     function renderZoneSummary() {
-      const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
-      const zoneMap = {};
+  const MONTHS = ['Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep'];
+  const zoneMap = {};
 
-      const ensureZone = (z) => {
-        const name = String(z || 'Unassigned').trim() || 'Unassigned';
-        if (!zoneMap[name]) {
-          zoneMap[name] = { zone: name, offer: 0, total: 0, months: {} };
-          MONTHS.forEach(m => zoneMap[name].months[m] = 0);
-        }
-        return zoneMap[name];
-      };
+  const normalizeZoneKey = (z) => String(z || 'Unassigned').trim().toLowerCase().replace(/\s+/g, ' ') || 'unassigned';
+  const formatZoneLabel = (z) => {
+    const clean = String(z || 'Unassigned').trim().replace(/\s+/g, ' ') || 'Unassigned';
+    if (clean.toLowerCase() === 'ras al khaimah') return 'Ras Al Khaimah';
+    return clean;
+  };
 
-      (db.sponsors || []).forEach(s => {
-        const z = ensureZone(s.zone);
-        z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
-      });
-
-      (db.transactions || []).forEach(t => {
-        const z = ensureZone(t.zone);
-        const amt = Number(t.amount) || 0;
-        z.total += amt;
-        const mShort = String(t.month || '').trim().slice(0, 3).toLowerCase();
-        const matched = MONTHS.find(m => m.toLowerCase() === mShort);
-        if (matched) z.months[matched] += amt;
-      });
-
-      const rows = Object.values(zoneMap).sort((a, b) => a.zone.localeCompare(b.zone));
-      let totOffer = 0, totGet = 0;
-      const totMonths = {};
-      MONTHS.forEach(m => totMonths[m] = 0);
-
-      document.getElementById('zoneSumBody').innerHTML = rows.map(r => {
-        totOffer += r.offer;
-        totGet += r.total;
-        const avg = Math.round(r.total / 12);
-        const mCells = MONTHS.map(m => {
-          totMonths[m] += r.months[m];
-          return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
-        }).join('');
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
-            <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
-            <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
-            ${mCells}
-            <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('zoneSumFoot').innerHTML = `
-        <tr>
-          <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
-          <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
-          <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
-          ${MONTHS.map(m => `<td class="px-2 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
-          <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
-        </tr>
-      `;
-      document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
+  const ensureZone = (z) => {
+    const key = normalizeZoneKey(z);
+    if (!zoneMap[key]) {
+      zoneMap[key] = { zone: formatZoneLabel(z), offer: 0, total: 0, months: {} };
+      MONTHS.forEach(m => zoneMap[key].months[m] = 0);
+    } else if (formatZoneLabel(z) === 'Ras Al Khaimah') {
+      zoneMap[key].zone = 'Ras Al Khaimah';
     }
+    return zoneMap[key];
+  };
+
+  // Pre-populate all Active zones from Master_Zones so all 14 zones appear
+  (db.masters?.zones || []).forEach(zItem => {
+    if (String(zItem.status || 'Active').toLowerCase() === 'active' && zItem.name) {
+      ensureZone(zItem.name);
+    }
+  });
+
+  (db.sponsors || []).forEach(s => {
+    const z = ensureZone(s.zone);
+    z.offer += Number(s.yearly || ((Number(s.monthly) || 0) * 12));
+  });
+
+  (db.transactions || []).forEach(t => {
+    const z = ensureZone(t.zone);
+    const amt = Number(t.amount) || 0;
+    z.total += amt;
+    const mShort = String(t.month || '').trim().slice(0, 3).toLowerCase();
+    const matched = MONTHS.find(m => m.toLowerCase() === mShort);
+    if (matched) z.months[matched] += amt;
+  });
+
+  const rows = Object.values(zoneMap).sort((a, b) => a.zone.localeCompare(b.zone));
+  let totOffer = 0, totGet = 0;
+  const totMonths = {};
+  MONTHS.forEach(m => totMonths[m] = 0);
+
+  document.getElementById('zoneSumBody').innerHTML = rows.map(r => {
+    totOffer += r.offer;
+    totGet += r.total;
+    const avg = Math.round(r.total / 12);
+    const mCells = MONTHS.map(m => {
+      totMonths[m] += r.months[m];
+      return `<td class="px-2 py-2 text-right ${r.months[m] > 0 ? 'bg-sky-50/70 font-medium text-slate-900' : 'text-slate-400'}">${r.months[m] > 0 ? 'AED ' + r.months[m].toLocaleString() : '0'}</td>`;
+    }).join('');
+    return `
+      <tr class="hover:bg-slate-50">
+        <td class="px-3 py-2 font-semibold sticky left-0 bg-white text-slate-800">${r.zone}</td>
+        <td class="px-2.5 py-2 text-right text-slate-700">AED ${r.offer.toLocaleString()}</td>
+        <td class="px-2.5 py-2 text-right font-bold text-teal-800">AED ${r.total.toLocaleString()}</td>
+        ${mCells}
+        <td class="px-2.5 py-2 text-right font-medium text-slate-700">AED ${avg.toLocaleString()}</td>
+      </tr>
+    `;
+  }).join('');
+
+  document.getElementById('zoneSumFoot').innerHTML = `
+    <tr>
+      <td class="px-3 py-2.5 sticky left-0 bg-slate-100">Total</td>
+      <td class="px-2.5 py-2.5 text-right">AED ${totOffer.toLocaleString()}</td>
+      <td class="px-2.5 py-2.5 text-right text-teal-900">AED ${totGet.toLocaleString()}</td>
+      ${MONTHS.map(m => `<td class="px-2.5 py-2.5 text-right">AED ${totMonths[m].toLocaleString()}</td>`).join('')}
+      <td class="px-2.5 py-2.5 text-right">AED ${Math.round(totGet / 12).toLocaleString()}</td>
+    </tr>
+  `;
+  document.getElementById('zoneSumTotal').textContent = `Total Collected: AED ${totGet.toLocaleString()}`;
+}
 
     function toggleFilterBox() {
       const body = document.getElementById('filterBody');
