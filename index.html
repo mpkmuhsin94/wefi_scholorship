@@ -1220,6 +1220,24 @@ if (isSp) {
     }
 
   function renderMasters() {
+    if (currentMasterType === 'sponsors') {
+  const zFilterEl = document.getElementById('mZoneFilter');
+  if (zFilterEl) {
+    const zones = [...new Set([
+      ...(db.masters?.zones || []).map(z => String(z.name || '').trim()),
+      ...(db.masters?.sponsors || []).map(s => String(s.zone || '').trim())
+    ])].filter(Boolean).sort((a, b) => a.localeCompare(b));
+
+    const prev = zFilterEl.value || 'All';
+    const expectedOptions = '<option value="All">All Zones</option>' +
+      zones.map(z => `<option value="${z.replace(/"/g, '&quot;')}">${z}</option>`).join('');
+
+    if (zFilterEl.innerHTML !== expectedOptions) {
+      zFilterEl.innerHTML = expectedOptions;
+      zFilterEl.value = zones.includes(prev) ? prev : 'All';
+    }
+  }
+}
   const q = (document.getElementById('mSearch')?.value || '').toLowerCase();
   const zFilter = (currentMasterType === 'sponsors') ? (document.getElementById('mZoneFilter')?.value || 'All') : 'All';
 
